@@ -377,3 +377,60 @@
 .lightbox-stage img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;user-select:none;pointer-events:none;will-change:transform}
 .lightbox-toolbar button{touch-action:manipulation}
 .full-button:disabled{opacity:.42;cursor:not-allowed;transform:none}
+
+
+/* Final responsive controls and interaction refinements — 2026-12-10 */
+.cart-button.cart-attention{animation:isolabellart-cart-pulse 1.05s ease-in-out 2;transform-origin:center}
+@keyframes isolabellart-cart-pulse{0%,100%{transform:scale(1)}18%{transform:scale(1.18)}36%{transform:scale(1)}55%{transform:scale(1.12)}72%{transform:scale(1)}}
+.selected-image-trigger{display:block;width:100%;height:100%;padding:0;border:0;background:transparent;overflow:hidden}
+.selected-image-trigger img{display:block;width:100%;height:100%;object-fit:contain}
+.selected-title-link{display:block;padding:0;border:0;background:transparent;text-align:left;color:inherit}
+.selected-title-link h3{cursor:pointer;text-decoration-color:transparent;text-decoration-thickness:1px;text-underline-offset:6px}
+.selected-title-link:hover h3,.selected-title-link:focus-visible h3{text-decoration:underline;text-decoration-color:var(--copper)}
+.image-index{display:none!important}
+.lightbox-stage{overflow:hidden!important;touch-action:none;overscroll-behavior:contain;cursor:grab;user-select:none}
+.lightbox-stage:active{cursor:grabbing}
+.lightbox-stage img{pointer-events:none;user-select:none;max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;will-change:transform}
+.header-actions{gap:16px}
+.language-switch,.theme-switch{flex-shrink:0}
+.nostr-account-preview,.cart-button,.menu-button{flex-shrink:0}
+@media(max-width:850px){
+ .header{position:sticky;top:0;height:76px;padding:0 20px}
+ .nav{display:none;position:absolute;top:100%;left:0;right:0;z-index:52;background:var(--paper);padding:16px 24px 22px;border-bottom:1px solid var(--line);flex-direction:column;gap:6px}
+ .nav.open{display:flex}
+ .nav button{text-align:left;padding:12px 0;font-size:14px}
+ .menu-button{display:flex}
+ .header-actions{gap:12px}
+ .language-switch{width:72px;height:44px;min-height:44px;padding:3px}
+ .language-switch button{height:36px;min-height:36px;font-size:11px}
+ .theme-switch{height:44px;padding:3px}
+ .theme-switch button{height:36px;min-width:48px;font-size:11px}
+ .nostr-account-preview,.cart-button,.menu-button{width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px}
+ .cart-button svg,.menu-button svg{width:21px;height:21px}
+ .lightbox-stage{width:94vw;height:74vh}
+}
+@media(max-width:620px){
+ .header{height:auto;min-height:104px;padding:7px 10px 10px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;row-gap:7px}
+ .brand{order:0;flex:0 0 100%;width:100%;justify-content:center;align-items:center;margin:0;gap:5px}
+ .brand-logo{width:112px;max-width:42vw;height:auto;max-height:35px;object-fit:contain}
+ .brand-caption{font-size:8px;letter-spacing:.16em;text-align:center}
+ .header-actions{order:1;width:100%;justify-content:center;gap:9px;flex:0 0 100%;margin:0}
+ .language-switch{width:66px;min-width:66px;height:38px;min-height:38px;padding:2px;gap:1px}
+ .language-switch button{height:32px;min-height:32px;padding:0 3px;font-size:10px}
+ .theme-switch{width:88px;height:38px;min-height:38px;padding:2px;gap:1px}
+ .theme-switch button{height:32px;min-width:0;flex:1;padding:0 4px;font-size:10px}
+ .nostr-account-preview,.cart-button,.menu-button{width:36px;height:38px;min-width:36px;min-height:38px;flex:0 0 36px}
+ .nostr-account-preview{border-radius:50%!important;aspect-ratio:1/1;overflow:hidden}
+ .cart-button,.menu-button{border:1px solid var(--line)!important;border-radius:50%!important;background:transparent!important;padding:0}
+ .cart-button svg,.menu-button svg{width:19px;height:19px}
+ .cart-button span{font-size:10px}
+ .nav{top:100%;padding:13px 20px 20px}
+ .lightbox-stage{width:96vw;height:70vh;touch-action:none}
+ .lightbox-stage img{max-width:100%;max-height:100%}
+ .selected-image{height:auto;min-height:220px}
+ .selected-image-trigger{height:auto;min-height:220px}
+ .selected-image-trigger img{height:auto;max-height:62vh;object-fit:contain}
+}
+@media(prefers-reduced-motion:reduce){
+ .cart-button.cart-attention{animation:none}
+}
