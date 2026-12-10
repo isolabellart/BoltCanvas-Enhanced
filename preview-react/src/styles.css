@@ -85,3 +85,42 @@ body{background:#171816;color:#eee8dc}
 /* Final Dark Atelier typography corrections */
 .hero h1 em{color:#eee8dc}
 .manifesto blockquote{color:#eee8dc}
+\n
+/* Editorial accents, artwork proportions, cart feedback and added homepage sections */
+.hero h1 em,.section-heading h2 em{color:#B8734F;font-style:italic;font-weight:400}
+.cart-button{position:relative;transition:background .25s,border-color .25s,transform .25s,box-shadow .25s}
+.cart-button.cart-attention{border-color:#B8734F;background:rgba(184,115,79,.18);box-shadow:0 0 0 3px rgba(184,115,79,.16);animation:cartPulse 1.35s ease-in-out infinite}
+.cart-button.cart-attention span{color:#e3a17d;font-weight:700}
+@keyframes cartPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 2px rgba(184,115,79,.12)}50%{transform:scale(1.09);box-shadow:0 0 0 7px rgba(184,115,79,.05)}}
+.art-card.shape-landscape .art-image-wrap{aspect-ratio:1.48/1}
+.art-card.shape-square .art-image-wrap{aspect-ratio:1/1}
+.art-card.shape-portrait .art-image-wrap{aspect-ratio:3/4.7}
+.art-card.shape-landscape .art-meta,.art-card.shape-square .art-meta,.art-card.shape-portrait .art-meta{min-height:62px}
+.shipping-section,.testimonials-section,.thoughts-section{padding:76px 0 54px}
+.shipping-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.shipping-steps>div{border-top:1px solid var(--line);padding:22px 18px 24px 0}
+.shipping-steps>div>span{font:italic 22px var(--serif);color:var(--copper)}
+.shipping-steps h3{font:25px var(--serif);font-weight:400;margin:18px 0 10px;color:#eee8dc}
+.shipping-steps p,.section-note,.thoughts-panel p{font-size:13px;line-height:1.85;color:#c0b8ab;max-width:340px}
+.section-note{font-size:10px;color:#a89e90;margin-top:18px}
+.testimonial-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.testimonial-card{padding:28px 30px 30px;background:#222420;border:1px solid rgba(238,232,220,.1);min-height:220px}
+.quote-mark{font:58px/.7 var(--serif);color:#B8734F}
+.testimonial-card blockquote{font:clamp(20px,2.3vw,28px)/1.45 var(--serif);color:#eee8dc;margin:18px 0 24px}
+.testimonial-card small{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#b4aa9b}
+.thoughts-panel{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:28px 30px;border:1px solid var(--line);background:#1d1f1b}
+.thoughts-panel>div{max-width:600px}
+.thoughts-panel strong{font:24px var(--serif);font-weight:400;color:#eee8dc}
+.thoughts-panel p{margin-bottom:0}
+.thoughts-dot{display:inline-block;width:7px;height:7px;background:#B8734F;border-radius:50%;margin:0 12px 2px 0}
+@media(max-width:620px){
+ .shipping-section,.testimonials-section,.thoughts-section{padding:48px 0 34px}
+ .shipping-steps{grid-template-columns:1fr;gap:8px}
+ .shipping-steps>div{padding:18px 0}
+ .shipping-steps h3{margin:10px 0 6px}
+ .testimonial-grid{grid-template-columns:1fr}
+ .testimonial-card{min-height:0;padding:24px}
+ .thoughts-panel{align-items:flex-start;flex-direction:column;padding:22px}
+ .art-card.shape-landscape .art-image-wrap{aspect-ratio:1.25/1}
+ .art-card.shape-portrait .art-image-wrap{aspect-ratio:3/4.5}
+}
