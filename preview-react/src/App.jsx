@@ -81,6 +81,9 @@ export default function App() {
   const [toast, setToast] = useState("");
   const [lightbox, setLightbox] = useState(false);
   const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const lightboxStageRef = React.useRef(null);
+  const dragPanRef = React.useRef(null);
   const { scrollYProgress } = useScroll();
   const heroY = useTransform(scrollYProgress, [0, .35], [0, reduce ? 0 : 100]);
   const heroScale = useTransform(scrollYProgress, [0, .35], [1, reduce ? 1 : 1.08]);
@@ -114,9 +117,38 @@ export default function App() {
   };
   const openWork = (work) => { setSelected(work); setPage("detail"); };
   const addToCart = (work) => {
+    if (work.demoStatus !== "available") {
+      setToast(tx("This artwork is not available in this preview.", "Quest’opera non è disponibile in questa anteprima."));
+      return;
+    }
     setCart((items) => items.some((item) => item.id === work.id) ? items : [...items, work]);
     setCartAttention(true);
     setToast(tx("Added to the demonstration cart", "Aggiunto al carrello dimostrativo"));
+  };
+  const startPan = (event) => {
+    if (zoom <= 1) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    dragPanRef.current = { x: event.clientX, y: event.clientY };
+  };
+  const movePan = (event) => {
+    if (!dragPanRef.current || !lightboxStageRef.current) return;
+    const dx = event.clientX - dragPanRef.current.x;
+    const dy = event.clientY - dragPanRef.current.y;
+    dragPanRef.current = { x: event.clientX, y: event.clientY };
+    const stage = lightboxStageRef.current;
+    const maxX = Math.max(0, (stage.clientWidth * (zoom - 1)) / 2);
+    const maxY = Math.max(0, (stage.clientHeight * (zoom - 1)) / 2);
+    setPan((current) => ({ x: Math.max(-maxX, Math.min(maxX, current.x + dx)), y: Math.max(-maxY, Math.min(maxY, current.y + dy)) }));
+  };
+  const stopPan = (event) => {
+    dragPanRef.current = null;
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  };
+  const changeZoom = (next) => {
+    const value = Math.max(1, Math.min(4, next));
+    setZoom(value);
+    if (value === 1) setPan({ x: 0, y: 0 });
   };
   const visibleWorks = works.filter((work) => filter === "all" ? true : work.demoStatus === filter);
 
@@ -157,7 +189,7 @@ export default function App() {
           <div className="section-heading"><ScrollTitle><div><span className="eyebrow">{tx("One work, chosen with care","Un’opera, scelta con cura")}</span><h2>Selected <em>artwork</em></h2></div></ScrollTitle><p>{tx("A closer look at a single piece before entering the collection.","Uno sguardo più vicino a un’opera, prima di entrare nella collezione.")}</p></div>
           <div className="selected-work">
             <Reveal className="selected-image"><img src={works[0].image} alt={works[0].title} loading="lazy"/><span className="image-index">SELECTED · 01</span></Reveal>
-            <Reveal className="selected-copy" delay={.12}><span className="eyebrow">{tx("From the collection","Dalla collezione")}</span><h3>{works[0].title}</h3><p>{tx("An original work from the artist’s collection.","Un’opera originale dalla collezione dell’artista.")}</p><div className="selected-art-facts"><span className="art-badge production-status available">{tx("Available","Disponibile")}</span><span>{tx("Oil on board · September 4, 2025","Olio su tavola · 4 settembre 2025")}</span><span>50 × 20 cm</span><strong>1,250,000 sats <small>DEMO</small></strong></div><button className="button-dark" onClick={() => openWork(works[0])}>{tx("Make it yours!","Fallo tuo!")} <ArrowUpRight size={16}/></button></Reveal>
+            <Reveal className="selected-copy" delay={.12}><span className="eyebrow">{tx("From the collection","Dalla collezione")}</span><h3>{works[0].title}</h3><p>{tx("An original work from the artist’s collection.","Un’opera originale dalla collezione dell’artista.")}</p><div className="selected-art-facts"><span className="art-badge production-status available">{tx("Available","Disponibile")}</span><span>{tx("Oil on board · September 4, 2025","Olio su tavola · 4 settembre 2025")}</span><span>50 × 20 cm</span><strong>1,250,000 sats <small>DEMO</small></strong></div><button className="button-dark" onClick={() => addToCart(works[0])}>{tx("Make it yours!","Fallo tuo!")} <ShoppingBag size={16}/></button></Reveal>
           </div>
         </section>
 
@@ -196,8 +228,8 @@ export default function App() {
 
       {page === "detail" && selected && <motion.main key="detail" className="container page subpage" initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} exit={{opacity:0}} transition={{duration:.35}}>
         <button className="back-link" onClick={()=>navigate("gallery")}><ArrowLeft size={16}/> {tx("Back to paintings","Torna ai dipinti")}</button>
-        <div className="detail-layout"><div className="detail-image"><button className="detail-zoom-trigger" onClick={()=>{setZoom(1);setLightbox(true);}} aria-label="Enlarge artwork"><img src={selected.image} alt={selected.title}/></button><div className="detail-image-actions"><span><ZoomIn size={15}/> {tx("Click to zoom","Clicca per ingrandire")}</span><span>{tx("View details","Visualizza i dettagli")}</span></div></div>
-          <Reveal className="detail-copy" delay={.12}><span className="eyebrow">{tx("Original oil painting","Dipinto a olio originale")}</span><h1>{selected.title}</h1><p>{tx("An original work from the artist’s collection. Contact the artist for details.","Un’opera originale dalla collezione dell’artista. Contatta l’artista per informazioni.")}</p><div className="detail-demo-price">{new Intl.NumberFormat(lang === "it" ? "it-IT" : "en-US").format(selected.priceSats)} sats <small>DEMO PRICE</small></div><button className="button-dark full-button" onClick={()=>navigate("commissions")}>{tx("Make it yours!","Fallo tuo!")} <ArrowUpRight size={16}/></button><p className="detail-disclaimer">{tx("Demonstration only. No order, invoice, payment or customer data is created.","Solo dimostrazione. Non vengono creati ordini, fatture, pagamenti o dati cliente.")}</p></Reveal></div>
+        <div className="detail-layout"><div className="detail-image"><button className="detail-zoom-trigger" onClick={()=>{setZoom(1);setPan({x:0,y:0});setLightbox(true);}} aria-label="Enlarge artwork"><img src={selected.image} alt={selected.title}/></button><div className="detail-image-actions"><span><ZoomIn size={15}/> {tx("Click to zoom","Clicca per ingrandire")}</span><span>{tx("View details","Visualizza i dettagli")}</span></div></div>
+          <Reveal className="detail-copy" delay={.12}><span className="eyebrow">{tx("Original oil painting","Dipinto a olio originale")}</span><h1>{selected.title}</h1><p>{tx("An original work from the artist’s collection. Contact the artist for details.","Un’opera originale dalla collezione dell’artista. Contatta l’artista per informazioni.")}</p><div className="detail-demo-price">{new Intl.NumberFormat(lang === "it" ? "it-IT" : "en-US").format(selected.priceSats)} sats <small>DEMO PRICE</small></div><button className="button-dark full-button" onClick={()=>addToCart(selected)} disabled={selected.demoStatus !== "available"}>{tx("Make it yours!","Fallo tuo!")} <ShoppingBag size={16}/></button><p className="detail-disclaimer">{tx("Demonstration only. No order, invoice, payment or customer data is created.","Solo dimostrazione. Non vengono creati ordini, fatture, pagamenti o dati cliente.")}</p></Reveal></div>
       </motion.main>}
 
       {page === "about" && <motion.main key="about" className="container page subpage" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}>
@@ -218,7 +250,7 @@ export default function App() {
     </AnimatePresence>
 
     <footer className="footer"><div className="footer-top"><a className="footer-brand" onClick={()=>navigate("home")}>isolabellart</a><span>{tx("Original oil paintings","Dipinti a olio originali")}</span><button onClick={()=>navigate("gallery")}>{tx("Explore the collection","Esplora la collezione")} <ArrowUpRight size={15}/></button><a className="footer-admin" href="https://shop.isolabellart.it.com/admin" target="_blank" rel="noreferrer">⌑ {tx("Admin access","Accesso Admin")}</a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} IsolabellArt</span><span>{tx("Independent art, directly from the artist.","Arte indipendente, direttamente dall’artista.")}</span><span>{tx("Interactive preview · not the live shop","Anteprima interattiva · non è il negozio live")}</span></div></footer>
-    <AnimatePresence>{lightbox && selected && <motion.div className="lightbox" role="dialog" aria-modal="true" aria-label={`Zoomed view of ${selected.title}`} initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setLightbox(false)}><button className="lightbox-close" onClick={()=>setLightbox(false)} aria-label="Close image"><X/></button><div className="lightbox-toolbar" onClick={e=>e.stopPropagation()}><button onClick={()=>setZoom(z=>Math.max(1,z-.25))} aria-label="Zoom out" disabled={zoom<=1}><ZoomOut/></button><span>{Math.round(zoom*100)}%</span><button onClick={()=>setZoom(z=>Math.min(3,z+.25))} aria-label="Zoom in" disabled={zoom>=3}><ZoomIn/></button><button onClick={()=>setZoom(1)} aria-label="Reset zoom"><RotateCcw/></button></div><div className="lightbox-stage" onClick={e=>e.stopPropagation()} onWheel={e=>{e.preventDefault();setZoom(z=>Math.max(1,Math.min(3,z+(e.deltaY<0?.15:-.15))));}}><img src={selected.image} alt={`Enlarged ${selected.title}`} style={{transform:`scale(${zoom})`}} draggable="false"/></div><p>{tx("Use + / − or the mouse wheel to inspect the image · Esc to close","Usa + / − o la rotellina per esplorare l’immagine · Esc per chiudere")}</p></motion.div>}</AnimatePresence>
+    <AnimatePresence>{lightbox && selected && <motion.div className="lightbox" role="dialog" aria-modal="true" aria-label={`Zoomed view of ${selected.title}`} initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setLightbox(false)}><button className="lightbox-close" onClick={()=>setLightbox(false)} aria-label="Close image"><X/></button><div className="lightbox-toolbar" onClick={e=>e.stopPropagation()}><button onClick={()=>changeZoom(zoom-.25)} aria-label="Zoom out" disabled={zoom<=1}><ZoomOut/></button><span>{Math.round(zoom*100)}%</span><button onClick={()=>changeZoom(zoom+.25)} aria-label="Zoom in" disabled={zoom>=4}><ZoomIn/></button><button onClick={()=>changeZoom(1)} aria-label="Reset zoom"><RotateCcw/></button></div><div className="lightbox-stage" ref={lightboxStageRef} onClick={e=>e.stopPropagation()} onPointerDown={startPan} onPointerMove={movePan} onPointerUp={stopPan} onPointerCancel={stopPan} onWheel={e=>{e.preventDefault();changeZoom(zoom+(e.deltaY<0?.15:-.15));}}><img src={selected.image} alt={`Enlarged ${selected.title}`} style={{transform:"translate("+pan.x+"px, "+pan.y+"px) scale("+zoom+")"}} draggable="false"/></div><p>{tx("Zoom with + / − or the wheel, then drag to explore every area · Esc to close","Ingrandisci con + / − o la rotellina, poi trascina per esplorare ogni zona · Esc per chiudere")}</p></motion.div>}</AnimatePresence>
     <AnimatePresence>{toast && <motion.div className="toast" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,y:8}}>{toast}</motion.div>}</AnimatePresence>
   </div>;
 }
