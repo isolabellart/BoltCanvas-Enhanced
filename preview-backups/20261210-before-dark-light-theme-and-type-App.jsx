@@ -1,0 +1,215 @@
+import React, { useEffect, useState } from "react";
+import {
+  AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform
+} from "framer-motion";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Menu, ShoppingBag, UserRound, X, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
+
+const works = [
+  { id: 1, shape: "panorama", title: "Eternal Moment", image: "/BoltCanvas-Enhanced/assets/eternal-moment.jpeg", status: "sold", catalogueStatusVerifiedAt: "2026-10-24", productId: "mikk62nv-1ndi4j", techniqueEn: "Oil on board", techniqueIt: "Olio su tavola", completedEn: "September 4, 2025", completedIt: "4 settembre 2025", dimensions: "50 × 20 cm", priceSats: null },
+  { id: 2, shape: "portrait", title: "Dock at Dusk", image: "/BoltCanvas-Enhanced/assets/dock-at-dusk.jpeg", status: "sold", catalogueStatusVerifiedAt: "2026-10-24", productId: "miu0mac2-2psnzc", techniqueEn: "Original oil painting — unframed", techniqueIt: "Dipinto a olio originale — senza cornice", dimensions: null, priceSats: null },
+  { id: 3, shape: "square", title: "Casolari Silenziosi", image: "/BoltCanvas-Enhanced/assets/casolari-silenziosi.jpeg", status: "sold", catalogueStatusVerifiedAt: "2026-10-24", productId: "miu0i9zx-h6w3sz", techniqueEn: "Original oil painting — unframed", techniqueIt: "Dipinto a olio originale — senza cornice", dimensions: null, priceSats: null },
+  { id: 4, shape: "square", title: "Barche a Riposo", image: "/BoltCanvas-Enhanced/assets/barche-a-riposo.jpeg", status: "unclassified", techniqueEn: "Original oil painting", techniqueIt: "Dipinto a olio originale", dimensions: null, priceSats: null },
+  { id: 5, shape: "portrait", title: "Campagna Toscana", image: "/BoltCanvas-Enhanced/assets/campagna-toscana.jpg", status: "sold", catalogueStatusVerifiedAt: "2026-10-24", productId: "miu0fwvj-0ue7z6", techniqueEn: "Original oil painting — unframed", techniqueIt: "Dipinto a olio originale — senza cornice", dimensions: null, priceSats: null },
+  { id: 6, shape: "landscape", title: "Campagna Lombarda", image: "/BoltCanvas-Enhanced/assets/campagna-lombarda.jpeg", status: "sold", catalogueStatusVerifiedAt: "2026-10-24", productId: "miu0fegw-yk0ikv", techniqueEn: "Original oil painting — unframed", techniqueIt: "Dipinto a olio originale — senza cornice", dimensions: null, priceSats: null }
+];
+
+function Reveal({ children, className = "", delay = 0, y = 34 }) {
+  const ref = React.useRef(null);
+  const visible = useInView(ref, { once: true, amount: 0.16 });
+  const reduce = useReducedMotion();
+  return <motion.div ref={ref} className={className}
+    initial={reduce ? false : { opacity: 0, y }}
+    animate={visible || reduce ? { opacity: 1, y: 0 } : { opacity: 0, y }}
+    transition={reduce ? { duration: 0 } : { duration: .8, delay, ease: [0.22, 1, 0.36, 1] }}>
+    {children}
+  </motion.div>;
+}
+
+function ScrollTitle({ children, className = "" }) {
+  const reduce = useReducedMotion();
+  const ref = React.useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, .5, 1], [34, 0, -22]);
+  const opacity = useTransform(scrollYProgress, [0, .2, .8, 1], [.45, 1, 1, .72]);
+  const scale = useTransform(scrollYProgress, [0, .5, 1], [.965, 1, 1.025]);
+  return <motion.div ref={ref} className={`scroll-title ${className}`}
+    style={reduce ? undefined : { y, opacity, scale }}
+    initial={reduce ? false : { opacity: 0 }}
+    transition={reduce ? { duration: 0 } : { duration: .55, ease: [0.22, 1, 0.36, 1] }}>
+    {children}
+  </motion.div>;
+}
+
+function ArtworkCard({ work, onOpen, index = 0, lang = "en" }) {
+  const label = (en, it) => lang === "en" ? en : it;
+  const reduce = useReducedMotion();
+  const technique = lang === "en" ? work.techniqueEn : work.techniqueIt;
+  const completed = lang === "en" ? work.completedEn : work.completedIt;
+  const lineTwo = completed ? `${technique} — ${completed}` : technique;
+  const dimensions = work.dimensions || label("Dimensions not verified", "Dimensioni non verificate");
+  const price = work.priceSats ? `${new Intl.NumberFormat(lang === "it" ? "it-IT" : "en-US").format(work.priceSats)} sats` : label("Price not verified", "Prezzo non verificato");
+  const sold = ["sold", "gifted", "personal_collection"].includes(work.status);
+  return <motion.button className={`art-card shape-${work.shape || "portrait"}`} onClick={() => onOpen(work)} initial={reduce ? false : { opacity: 0, y: 22 }}
+    whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .08 }}
+    transition={reduce ? { duration: 0 } : { duration: .65, delay: index * .06 }}
+    whileHover={reduce ? {} : { y: -5 }} aria-label={label(`Open ${work.title}`,`Apri ${work.title}`)}>
+    <span className="art-image-wrap"><img src={work.image} alt={work.title} loading="lazy" />
+      <span className={`art-badge ${sold ? "sold" : "unclassified"}`}>{sold ? label("Sold","Venduto") : label("Status to verify","Stato da verificare")}</span>
+      <span className="art-open"><ArrowUpRight size={19}/></span>
+    </span>
+    <span className="art-meta">
+      <strong>{work.title}</strong>
+      <small>{lineTwo}</small>
+      <span className="art-meta-bottom"><span>{dimensions}</span><em>{price}</em></span>
+    </span>
+  </motion.button>;
+}
+
+export default function App() {
+  const reduce = useReducedMotion();
+  const [lang, setLang] = useState(() => { try { return localStorage.getItem("isolabellart-preview-language") || "en"; } catch { return "en"; } });
+  const tx = (en, it) => lang === "en" ? en : it;
+  const [page, setPage] = useState("home");
+  const [selected, setSelected] = useState(null);
+  const [filter, setFilter] = useState("all");
+  const scrollToPaintingsRef = React.useRef(false);
+  const [cart, setCart] = useState([]);
+  const [cartAttention, setCartAttention] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [toast, setToast] = useState("");
+  const [lightbox, setLightbox] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const { scrollYProgress } = useScroll();
+  const heroY = useTransform(scrollYProgress, [0, .35], [0, reduce ? 0 : 100]);
+  const heroScale = useTransform(scrollYProgress, [0, .35], [1, reduce ? 1 : 1.08]);
+
+  useEffect(() => {
+    setMenuOpen(false);
+    if (scrollToPaintingsRef.current && page === "home") {
+      scrollToPaintingsRef.current = false;
+      const timer = window.setTimeout(() => document.getElementById("paintings")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }), 40);
+      return () => window.clearTimeout(timer);
+    }
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  }, [page, selected, reduce]);
+  useEffect(() => { try { localStorage.setItem("isolabellart-preview-language", lang); } catch {} }, [lang]);
+  useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(""), 2300); return () => window.clearTimeout(timer); }, [toast]);
+  useEffect(() => { if (!lightbox) return; const onKey = (event) => { if (event.key === "Escape") setLightbox(false); }; window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, [lightbox]);
+
+  const navigate = (next) => {
+    setSelected(null);
+    if (next === "gallery") {
+      if (page === "home") {
+        window.setTimeout(() => document.getElementById("paintings")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }), 0);
+      } else {
+        scrollToPaintingsRef.current = true;
+        setPage("home");
+      }
+      return;
+    }
+    setPage(next);
+  };
+  const openWork = (work) => { setSelected(work); setPage("detail"); };
+  const addToCart = (work) => {
+    setCart((items) => items.some((item) => item.id === work.id) ? items : [...items, work]);
+    setCartAttention(true);
+    setToast(tx("Added to the demonstration cart", "Aggiunto al carrello dimostrativo"));
+  };
+  const visibleWorks = works.filter((work) => filter === "all" ? work.status !== "hidden" : filter === "available" ? work.status === "for_sale" : ["sold", "gifted", "personal_collection"].includes(work.status));
+
+  return <div className="site-shell">
+    <div className="preview-strip"><span>{tx("Interactive design preview","Anteprima interattiva")}</span><i>·</i> {tx("Original artwork · preview","Opere originali · anteprima")} <i>·</i> {tx("No live checkout","Nessun acquisto reale")}</div>
+    <motion.div className="scroll-progress" style={{ scaleX: scrollYProgress }} />
+    <header className="header">
+      <a className="brand" href="#top" onClick={(e) => { e.preventDefault(); navigate("home"); }}><img className="brand-logo" src="/BoltCanvas-Enhanced/assets/isolabellart-logo-cropped.webp" alt="Isolabellart"/><span className="brand-caption">Original oil paintings</span></a>
+      <nav className={menuOpen ? "nav open" : "nav"} aria-label={tx("Main navigation","Navigazione principale")}>
+        {["home", "gallery", "about", "commissions"].map((item) => <button key={item} className={page === item ? "nav-active" : ""} onClick={() => navigate(item)}>{item === "home" ? tx("Home","Home") : item === "gallery" ? tx("Paintings","Dipinti") : item === "about" ? tx("About","L’artista") : tx("Commissions","Commissioni")}</button>)}
+      </nav>
+      <div className="header-actions">
+        <div className="language-switch" aria-label={tx("Choose language","Scegli la lingua")}><button className={lang==="en"?"active":""} onClick={()=>setLang("en")}>EN</button><span>|</span><button className={lang==="it"?"active":""} onClick={()=>setLang("it")}>IT</button></div>
+        <div className="nostr-account-preview" role="img" aria-label={tx("Nostr account avatar will appear here when connected","Qui apparirà l’avatar Nostr quando sarai collegato")} title={tx("Nostr account · preview placeholder","Account Nostr · segnaposto anteprima")}><UserRound size={18}/><span className="nostr-account-dot"/></div>
+        <button className={`cart-button${cartAttention ? " cart-attention" : ""}`} onClick={() => { setCartAttention(false); navigate("cart"); }} aria-label={tx(`Open cart, ${cart.length} items`,`Apri carrello, ${cart.length} articoli`)}><ShoppingBag size={18}/><span>{cart.length}</span></button>
+        <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? tx("Close menu","Chiudi menu") : tx("Open menu","Apri menu")}>{menuOpen ? <X/> : <Menu/>}</button>
+      </div>
+    </header>
+
+    <AnimatePresence mode="wait">
+      {page === "home" && <motion.main key="home" className="container page" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:.35}}>
+        <section className="hero">
+          <div className="hero-copy">
+            <Reveal><span className="eyebrow">{tx("A quieter kind of collecting","Un modo più intimo di collezionare")}</span></Reveal>
+            <ScrollTitle className="hero-title-scroll"><h1>Art that holds<br/><em>the light.</em></h1></ScrollTitle>
+            <Reveal delay={.16}><p>{tx("Original paintings, made slowly and offered directly. Each work is a one-of-one piece, shared from the studio to wherever you call home.","Dipinti originali, realizzati con lentezza e proposti direttamente. Ogni opera è un pezzo unico, dallo studio fino a casa tua.")}</p></Reveal>
+            <Reveal delay={.24}><div className="hero-actions"><button className="button-dark" onClick={() => navigate("gallery")}>{tx("Explore paintings","Esplora i dipinti")} <ArrowUpRight size={16}/></button><button className="text-action" onClick={() => navigate("about")}>{tx("A note from the artist","Una nota dell’artista")} <ArrowRight size={15}/></button></div></Reveal>
+          </div>
+          <motion.div className="hero-art" style={{ y: heroY, scale: heroScale }}>
+            <img src="/BoltCanvas-Enhanced/assets/studio-atelier.webp" alt={tx("The artist in his atelier","L’artista nel suo atelier")} fetchPriority="high"/>
+            <div className="hero-art-caption"><span>{tx("In the atelier · Genoa","Nell’atelier · Genova")}</span><span>ISOLABELLART</span></div>
+          </motion.div>
+          <div className="hero-index">GENOA · INDEPENDENT ARTIST</div>
+        </section>
+
+        <section className="selected-section">
+          <div className="section-heading"><ScrollTitle><div><span className="eyebrow">{tx("One work, chosen with care","Un’opera, scelta con cura")}</span><h2>{tx("Selected","Opera")} <em>{tx("artwork","selezionata")}</em></h2></div></ScrollTitle><p>{tx("A closer look at a single piece before entering the collection.","Uno sguardo più vicino a un’opera, prima di entrare nella collezione.")}</p></div>
+          <div className="selected-work">
+            <Reveal className="selected-image"><img src={works[0].image} alt={works[0].title} loading="lazy"/><span className="image-index">SELECTED · 01</span></Reveal>
+            <Reveal className="selected-copy" delay={.12}><span className="eyebrow">{tx("From the collection","Dalla collezione")}</span><h3>{works[0].title}</h3><p>{tx("An original work from the artist’s collection.","Un’opera originale dalla collezione dell’artista.")}</p><button className="text-action" onClick={() => openWork(works[0])}>{tx("Discover this work","Scopri quest’opera")} <ArrowUpRight size={16}/></button></Reveal>
+          </div>
+        </section>
+
+        <section className="collection-section" id="paintings">
+          <div className="section-heading"><ScrollTitle><div><span className="eyebrow">{tx("The collection","La collezione")}</span><h2>{tx("Paintings","Dipinti")}</h2></div></ScrollTitle></div>
+          <div className="filter-row" role="group" aria-label={tx("Filter paintings","Filtra i dipinti")}>
+            {[
+              ["all", tx("All works","Tutte le opere")],
+              ["available", tx("Available","Disponibili")],
+              ["sold", tx("Sold archive","Archivio venduti")]
+            ].map(([value, label]) => <button key={value} className={filter === value ? "filter active" : "filter"} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}
+          </div>
+          <div className="art-grid">
+            {visibleWorks.length ? visibleWorks.map((work,i) => <ArtworkCard key={work.id} work={work} index={i} onOpen={openWork} lang={lang}/>) : <p className="empty-filter">{tx("No paintings are currently marked as available in this preview.","Nessun dipinto risulta attualmente contrassegnato come disponibile in questa anteprima.")}</p>}
+          </div>
+        </section>
+
+        <section className="shipping-section"><Reveal><div className="section-heading"><div><span className="eyebrow">{tx("From studio to your door","Dallo studio a casa tua")}</span><h2>{tx("How shipping","Come funziona la")} <em>{tx("works","spedizione")}</em></h2></div><p>{tx("Clear steps, careful handling and delivery information. Final policies and destinations will be confirmed for the live shop.","Passaggi chiari, cura nella gestione e informazioni sulla consegna. Le condizioni definitive saranno confermate nel negozio online.")}</p></div></Reveal><div className="shipping-steps"><Reveal><span>01</span><h3>{tx("Preparation","Preparazione")}</h3><p>{tx("Artwork details and dispatch arrangements are confirmed before shipping.","Dettagli dell’opera e modalità di spedizione vengono concordati prima dell’invio.")}</p></Reveal><Reveal delay={.08}><span>02</span><h3>{tx("Careful packaging","Imballaggio accurato")}</h3><p>{tx("A presentation of the protective packaging approach, to be aligned with the actual fulfilment process.","Una presentazione del sistema di imballaggio protettivo, da allineare alla procedura effettiva.")}</p></Reveal><Reveal delay={.16}><span>03</span><h3>{tx("On its way","In viaggio")}</h3><p>{tx("Delivery method, tracking and timing will be shown here once the shop policy is connected.","Metodo di consegna, tracciamento e tempi saranno indicati quando verranno collegate le politiche del negozio.")}</p></Reveal></div><p className="section-note">{tx("Preview content · no shipping promises, prices or delivery times are being represented as final.","Contenuto dimostrativo · nessuna promessa su spedizioni, prezzi o tempi di consegna è da considerarsi definitiva.")}</p></section>
+
+        <section className="testimonials-section"><Reveal><div className="section-heading"><div><span className="eyebrow">{tx("Words from collectors","Le parole di chi colleziona")}</span><h2>{tx("They","Le")} <em>{tx("loved it!","hanno amate!")}</em></h2></div><p>{tx("A glimpse of the conversations that begin when a painting finds a new home.","Uno sguardo alle conversazioni che nascono quando un dipinto trova una nuova casa.")}</p></div></Reveal><div className="testimonial-grid">
+          <Reveal className="testimonial-card"><div className="testimonial-author"><span className="testimonial-avatar avatar-j">J</span><span><strong>Johano</strong><small>8 Feb 2024</small></span></div><p className="testimonial-copy">Proud new owner of three original works — plus the sketch. Some paintings stay with you long after you first see them.</p><div className="testimonial-tags">#art&nbsp; #artist&nbsp; #grownostr</div><div className="testimonial-images"><img src={works[0].image} alt="Demonstration painting photograph"/><img src={works[2].image} alt="Demonstration artwork detail"/></div><div className="testimonial-footer"><span>Example content · not a verified testimonial</span><button className="text-action" onClick={()=>setToast(tx("The original Nostr post link will be connected in the live site","Il collegamento al post Nostr originale sarà attivato nel sito definitivo"))}>{tx("Read original on Nostr","Leggi il post originale su Nostr")} <ArrowUpRight size={14}/></button></div></Reveal>
+          <Reveal className="testimonial-card" delay={.08}><div className="testimonial-author"><span className="testimonial-avatar avatar-f">f</span><span><strong>franny</strong><small>15 Feb 2024</small></span></div><p className="testimonial-copy">Yesterday I received a beautiful piece. I didn’t expect it at all! A lovely surprise, and a reminder of the stories that connect artists and collectors.</p><div className="testimonial-tags">💚 😍</div><div className="testimonial-images"><img src={works[1].image} alt="Demonstration landscape painting"/><img src="https://images.unsplash.com/photo-1604072366595-e75dc92d6bdc?auto=format&fit=crop&w=900&q=80" alt="Demonstration artwork packaging"/></div><div className="testimonial-footer"><span>Example content · not a verified testimonial</span><button className="text-action" onClick={()=>setToast("The original Nostr post link will be connected in the live site")}>Read original on Nostr <ArrowUpRight size={14}/></button></div></Reveal>
+          <Reveal className="testimonial-card" delay={.16}><div className="testimonial-author"><span className="testimonial-avatar avatar-b">B</span><span><strong>Ben</strong><small>26 Feb 2024</small></span></div><p className="testimonial-copy">Just received my painting, paid in sats. Beautiful! There is something special about welcoming an original work into your home.</p><div className="testimonial-tags">#originalart&nbsp; #bitcoin</div><div className="testimonial-images testimonial-single"><img src={works[4].image} alt="Demonstration painting photographed at home"/></div><div className="testimonial-footer"><span>Example content · not a verified testimonial</span><button className="text-action" onClick={()=>setToast("The original Nostr post link will be connected in the live site")}>Read original on Nostr <ArrowUpRight size={14}/></button></div></Reveal>
+        </div><p className="section-note">Names, dates, text and images above are illustrative placeholders. The live section should display verified Nostr posts and their original media.</p></section>
+
+        <section className="thoughts-section"><Reveal><div className="section-heading"><div><span className="eyebrow">{tx("A space for conversation","Uno spazio per dialogare")}</span><h2>{tx("Your","I tuoi")} <em>{tx("thoughts!","pensieri!")}</em></h2></div><p>{tx("Public comments and reflections can live here, with the artwork at the centre of the conversation.","Qui possono trovare spazio commenti pubblici e riflessioni, con le opere al centro della conversazione.")}</p></div></Reveal><div className="thoughts-panel"><div><span className="thoughts-dot"/><strong>{tx("Join the conversation","Partecipa alla conversazione")}</strong><p>{tx("Comments area preview. In production this section can be connected to the existing read-only Nostr comments, with author identity and event verification.","Anteprima dell’area commenti. Nel sito reale potrà collegarsi ai commenti Nostr in sola lettura, con verifica dell’identità dell’autore e dell’evento.")}</p></div><button className="text-action" onClick={()=>setToast(tx("Comments are a visual preview only","I commenti sono mostrati solo in anteprima"))}>{tx("See how it could work","Scopri come funzionerà")} <ArrowUpRight size={15}/></button></div></section>
+
+        <section className="manifesto"><ScrollTitle><span className="eyebrow">{tx("A thought from the studio","Un pensiero dallo studio")}</span><blockquote>“A painting does not finish a room.<br/>It begins a conversation with it.”</blockquote></ScrollTitle><span className="manifesto-rule"/><small>ISOLABELLART · STUDIO NOTES</small></section>
+        <Reveal className="contact-band"><div><span className="eyebrow">{tx("A conversation begins here","Una conversazione comincia qui")}</span><h2>Something on your mind?</h2></div><button className="button-light" onClick={() => navigate("commissions")}>Get in touch <ArrowUpRight size={16}/></button></Reveal>
+      </motion.main>}
+
+      {page === "detail" && selected && <motion.main key="detail" className="container page subpage" initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} exit={{opacity:0}} transition={{duration:.35}}>
+        <button className="back-link" onClick={()=>navigate("gallery")}><ArrowLeft size={16}/> {tx("Back to paintings","Torna ai dipinti")}</button>
+        <div className="detail-layout"><div className="detail-image"><button className="detail-zoom-trigger" onClick={()=>{setZoom(1);setLightbox(true);}} aria-label="Enlarge artwork"><img src={selected.image} alt={selected.title}/><span className="image-index">CLICK TO ZOOM</span><span className="zoom-hint"><ZoomIn size={17}/> View details</span></button></div>
+          <Reveal className="detail-copy" delay={.12}><span className="eyebrow">{tx("Original oil painting","Dipinto a olio originale")}</span><h1>{selected.title}</h1><p>{tx("An original work from the artist’s collection. Contact the artist for details.","Un’opera originale dalla collezione dell’artista. Contatta l’artista per informazioni.")}</p><button className="button-dark full-button" onClick={()=>navigate("commissions")}>{tx("Enquire about this work","Chiedi informazioni")} <ArrowUpRight size={16}/></button><p className="detail-disclaimer">{tx("Demonstration only. No order, invoice, payment or customer data is created.","Solo dimostrazione. Non vengono creati ordini, fatture, pagamenti o dati cliente.")}</p></Reveal></div>
+      </motion.main>}
+
+      {page === "about" && <motion.main key="about" className="container page subpage" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}>
+        <Reveal><span className="eyebrow">{tx("Behind the work","Dietro le opere")}</span><h1 className="page-title">{tx("About the artist","L’artista")}</h1><p className="page-intro">{tx("A personal space for the story, practice and point of view behind IsolabellArt.","Uno spazio personale per raccontare la storia, la ricerca e lo sguardo dietro IsolabellArt.")}</p></Reveal>
+        <div className="about-layout"><Reveal className="about-image"><img src="/BoltCanvas-Enhanced/assets/studio-atelier.webp" alt={tx("The artist in his atelier","L’artista nel suo atelier")}/></Reveal><Reveal className="about-copy" delay={.12}><span className="eyebrow">{tx("A note from the studio","Una nota dallo studio")}</span><h2>Where the day ends.</h2><p>{tx("This is where the artist's own words will live: the return to painting, the quiet work of the studio, and the ideas that move from one canvas to the next.","Qui troveranno spazio le parole dell’artista: il ritorno alla pittura, il lavoro silenzioso dell’atelier e le idee che passano da una tela all’altra.")}</p><p>{tx("The preview deliberately leaves biographical details, dates and provenance open until the final text is confirmed.","I dettagli biografici, le date e le provenienze resteranno da confermare prima della versione definitiva.")}</p><button className="text-action" onClick={()=>navigate("commissions")}>{tx("Start a conversation","Inizia una conversazione")} <ArrowUpRight size={16}/></button></Reveal></div>
+      </motion.main>}
+
+      {page === "commissions" && <motion.main key="commissions" className="container page subpage" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}>
+        <Reveal><span className="eyebrow">A conversation begins here</span><h1 className="page-title">{tx("Commissions & contact","Commissioni e contatti")}</h1><p className="page-intro">{tx("A direct, personal way to ask about a work or a possible commission.","Un modo diretto e personale per chiedere informazioni su un’opera o una possibile commissione.")}</p></Reveal>
+        <Reveal className="contact-form"><p>{tx("This is a non-sending form demonstration. It will not transmit or store your information.","Questo è un modulo dimostrativo: non invia né memorizza le tue informazioni.")}</p><label>{tx("Your name","Nome")}<input placeholder={tx("Name","Nome")} /></label><label>{tx("Email address","Indirizzo email")}<input type="email" placeholder="you@example.com"/></label><label>{tx("A few words","Raccontami la tua idea")}<textarea rows="5" placeholder={tx("Tell me what you have in mind…","Raccontami cosa hai in mente…")}/></label><button className="button-dark" onClick={()=>setToast(tx("Preview only — no message was sent","Solo anteprima — il messaggio non è stato inviato"))}>{tx("Test the interaction","Prova l’interazione")} <ArrowUpRight size={16}/></button></Reveal>
+      </motion.main>}
+
+      {page === "cart" && <motion.main key="cart" className="container page subpage" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}>
+        <Reveal><span className="eyebrow">{tx("Your selection","La tua selezione")}</span><h1 className="page-title">{tx("Demo cart","Carrello demo")}</h1><p className="page-intro">{tx("A local interaction only. Nothing is sent to the shop and checkout is disabled.","Solo un’interazione locale. Nulla viene inviato al negozio e il pagamento è disabilitato.")}</p></Reveal>
+        <div className="cart-list">{cart.length === 0 ? <p className="empty-cart">{tx("Your selection is waiting.","La tua selezione ti aspetta.")} <button className="text-action" onClick={()=>navigate("gallery")}>{tx("Browse paintings","Sfoglia i dipinti")} <ArrowRight size={15}/></button></p> : cart.map(work=><div className="cart-row" key={work.id}><img src={work.image} alt=""/><div><strong>{work.title}</strong><small>{work.priceSats ? `${work.priceSats} sats` : tx("Price not verified","Prezzo non verificato")}</small></div><button onClick={()=>setCart(items=>items.filter(item=>item.id!==work.id))}>{tx("Remove","Rimuovi")}</button></div>)}</div>
+        {cart.length>0 && <button className="button-dark" onClick={()=>setToast("Demo only — checkout is disabled")}>{tx("Continue","Continua")} <ArrowRight size={16}/></button>}
+      </motion.main>}
+    </AnimatePresence>
+
+    <footer className="footer"><div className="footer-top"><a className="footer-brand" onClick={()=>navigate("home")}>isolabellart</a><span>Original art · Bitcoin</span><button onClick={()=>navigate("gallery")}>{tx("Explore the collection","Esplora la collezione")} <ArrowUpRight size={15}/></button><a className="footer-admin" href="https://shop.isolabellart.it.com/admin" target="_blank" rel="noreferrer">⌑ {tx("Admin access","Accesso Admin")}</a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} IsolabellArt</span><span>{tx("Independent art, directly from the artist.","Arte indipendente, direttamente dall’artista.")}</span><span>{tx("Interactive preview · not the live shop","Anteprima interattiva · non è il negozio live")}</span></div></footer>
+    <AnimatePresence>{lightbox && selected && <motion.div className="lightbox" role="dialog" aria-modal="true" aria-label={`Zoomed view of ${selected.title}`} initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setLightbox(false)}><button className="lightbox-close" onClick={()=>setLightbox(false)} aria-label="Close image"><X/></button><div className="lightbox-toolbar" onClick={e=>e.stopPropagation()}><button onClick={()=>setZoom(z=>Math.max(1,z-.25))} aria-label="Zoom out" disabled={zoom<=1}><ZoomOut/></button><span>{Math.round(zoom*100)}%</span><button onClick={()=>setZoom(z=>Math.min(3,z+.25))} aria-label="Zoom in" disabled={zoom>=3}><ZoomIn/></button><button onClick={()=>setZoom(1)} aria-label="Reset zoom"><RotateCcw/></button></div><div className="lightbox-stage" onClick={e=>e.stopPropagation()} onWheel={e=>{e.preventDefault();setZoom(z=>Math.max(1,Math.min(3,z+(e.deltaY<0?.15:-.15))));}}><img src={selected.image} alt={`Enlarged ${selected.title}`} style={{transform:`scale(${zoom})`}} draggable="false"/></div><p>{tx("Use + / − or the mouse wheel to inspect the image · Esc to close","Usa + / − o la rotellina per esplorare l’immagine · Esc per chiudere")}</p></motion.div>}</AnimatePresence>
+    <AnimatePresence>{toast && <motion.div className="toast" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,y:8}}>{toast}</motion.div>}</AnimatePresence>
+  </div>;
+}
