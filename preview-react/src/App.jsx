@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import {
   AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform
 } from "framer-motion";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Menu, ShoppingBag, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Menu, ShoppingBag, X, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
 
 const works = [
   { id: 1, title: "Where the day ends", price: "2,400,000", status: "available", year: "Demo entry", image: "https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&w=1500&q=85", note: "A study in the quiet shift between light and shadow." },
@@ -23,6 +23,16 @@ function Reveal({ children, className = "", delay = 0, y = 34 }) {
     transition={reduce ? { duration: 0 } : { duration: .8, delay, ease: [0.22, 1, 0.36, 1] }}>
     {children}
   </motion.div>;
+}
+
+function ScrollTitle({ children, className = "" }) {
+  const ref = React.useRef(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 85%", "end 18%"] });
+  const scale = useTransform(scrollYProgress, [0, .72, 1], [1, 1.13, 1.2]);
+  const opacity = useTransform(scrollYProgress, [0, .68, 1], [1, .72, 0]);
+  const y = useTransform(scrollYProgress, [0, 1], [0, -34]);
+  return <motion.div ref={ref} className={className} style={reduce ? {} : { scale, opacity, y, transformOrigin: "left center" }}>{children}</motion.div>;
 }
 
 function ArtworkCard({ work, onOpen, index = 0 }) {
@@ -47,12 +57,15 @@ export default function App() {
   const [cart, setCart] = useState([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [toast, setToast] = useState("");
+  const [lightbox, setLightbox] = useState(false);
+  const [zoom, setZoom] = useState(1);
   const { scrollYProgress } = useScroll();
   const heroY = useTransform(scrollYProgress, [0, .35], [0, reduce ? 0 : 100]);
   const heroScale = useTransform(scrollYProgress, [0, .35], [1, reduce ? 1 : 1.08]);
 
   useEffect(() => { window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); setMenuOpen(false); }, [page, selected, reduce]);
   useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(""), 2300); return () => window.clearTimeout(timer); }, [toast]);
+  useEffect(() => { if (!lightbox) return; const onKey = (event) => { if (event.key === "Escape") setLightbox(false); }; window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, [lightbox]);
 
   const navigate = (next) => { setSelected(null); setPage(next); };
   const openWork = (work) => { setSelected(work); setPage("detail"); };
@@ -81,7 +94,7 @@ export default function App() {
         <section className="hero">
           <div className="hero-copy">
             <Reveal><span className="eyebrow">A quieter kind of collecting</span></Reveal>
-            <Reveal delay={.08}><h1>Art that holds<br/><em>the light.</em></h1></Reveal>
+            <ScrollTitle className="hero-title-scroll"><h1>Art that holds<br/><em>the light.</em></h1></ScrollTitle>
             <Reveal delay={.16}><p>Original paintings, made slowly and offered directly. Each work is a one-of-one piece, shared from the studio to wherever you call home.</p></Reveal>
             <Reveal delay={.24}><div className="hero-actions"><button className="button-dark" onClick={() => navigate("gallery")}>Explore paintings <ArrowUpRight size={16}/></button><button className="text-action" onClick={() => navigate("about")}>A note from the artist <ArrowRight size={15}/></button></div></Reveal>
           </div>
@@ -93,7 +106,7 @@ export default function App() {
         </section>
 
         <section className="selected-section">
-          <Reveal className="section-heading"><div><span className="eyebrow">One work, chosen with care</span><h2>Selected artwork</h2></div><p>A closer look at a single piece before entering the collection.</p></Reveal>
+          <div className="section-heading"><ScrollTitle><div><span className="eyebrow">One work, chosen with care</span><h2>Selected artwork</h2></div></ScrollTitle><p>A closer look at a single piece before entering the collection.</p></div>
           <div className="selected-work">
             <Reveal className="selected-image"><img src={works[0].image} alt="Demonstration artwork photograph" loading="lazy"/><span className="image-index">SELECTED · 01</span></Reveal>
             <Reveal className="selected-copy" delay={.12}><span className="eyebrow">From the collection <b className="demo-pill">Demo content</b></span><h3>Where the day ends</h3><p>{works[0].note}</p><div className="selected-price">2,400,000 <small>sats · sample price</small></div><button className="text-action" onClick={() => openWork(works[0])}>Discover this work <ArrowUpRight size={16}/></button></Reveal>
@@ -101,11 +114,11 @@ export default function App() {
         </section>
 
         <section className="collection-section">
-          <Reveal className="section-heading"><div><span className="eyebrow">The collection</span><h2>Paintings Available</h2></div><button className="text-action" onClick={() => navigate("gallery")}>View all paintings <ArrowRight size={16}/></button></Reveal>
+          <div className="section-heading"><ScrollTitle><div><span className="eyebrow">The collection</span><h2>Paintings Available</h2></div></ScrollTitle><button className="text-action" onClick={() => navigate("gallery")}>View all paintings <ArrowRight size={16}/></button></div>
           <div className="art-grid">{works.filter(w => w.status === "available").slice(0,3).map((work,i) => <ArtworkCard key={work.id} work={work} index={i} onOpen={openWork}/>)}</div>
         </section>
 
-        <Reveal className="manifesto"><span className="eyebrow">A thought from the studio</span><blockquote>“A painting does not finish a room.<br/>It begins a conversation with it.”</blockquote><span className="manifesto-rule"/><small>ISOLABELLART · STUDIO NOTES</small></Reveal>
+        <section className="manifesto"><ScrollTitle><span className="eyebrow">A thought from the studio</span><blockquote>“A painting does not finish a room.<br/>It begins a conversation with it.”</blockquote></ScrollTitle><span className="manifesto-rule"/><small>ISOLABELLART · STUDIO NOTES</small></section>
         <Reveal className="contact-band"><div><span className="eyebrow">A conversation begins here</span><h2>Something on your mind?</h2></div><button className="button-light" onClick={() => navigate("commissions")}>Get in touch <ArrowUpRight size={16}/></button></Reveal>
       </motion.main>}
 
@@ -117,7 +130,7 @@ export default function App() {
 
       {page === "detail" && selected && <motion.main key="detail" className="container page subpage" initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} exit={{opacity:0}} transition={{duration:.35}}>
         <button className="back-link" onClick={()=>navigate("gallery")}><ArrowLeft size={16}/> Back to paintings</button>
-        <div className="detail-layout"><Reveal className="detail-image"><img src={selected.image} alt="Demonstration artwork photograph"/><span className="image-index">DEMO IMAGE · NOT CATALOGUE PHOTOGRAPH</span></Reveal>
+        <div className="detail-layout"><div className="detail-image"><button className="detail-zoom-trigger" onClick={()=>{setZoom(1);setLightbox(true);}} aria-label="Enlarge artwork"><img src={selected.image} alt="Demonstration artwork photograph"/><span className="image-index">DEMO IMAGE · CLICK TO ZOOM</span><span className="zoom-hint"><ZoomIn size={17}/> View details</span></button></div>
           <Reveal className="detail-copy" delay={.12}><span className="eyebrow">Original painting <b className="demo-pill">Demo content</b></span><h1>{selected.title}</h1><p>{selected.note}</p><div className="detail-price">{selected.price === "—" ? "Archive work" : <>{selected.price} <small>sats · sample price</small></>}</div><div className="detail-facts"><span>Availability</span><strong>{selected.status === "sold" ? "Sold · sample status" : "Available · sample status"}</strong><span>Artwork details</span><strong>To be connected to verified catalogue data</strong></div>{selected.status === "available" && <button className="button-dark full-button" onClick={()=>addToCart(selected)}>Add to demo cart <ShoppingBag size={16}/></button>}<p className="detail-disclaimer">Demonstration only. No order, invoice, payment or customer data is created.</p></Reveal></div>
       </motion.main>}
 
@@ -139,6 +152,7 @@ export default function App() {
     </AnimatePresence>
 
     <footer className="footer"><div className="footer-top"><a className="footer-brand" onClick={()=>navigate("home")}>isolabellart</a><span>Original art · Bitcoin</span><button onClick={()=>navigate("gallery")}>Explore the collection <ArrowUpRight size={15}/></button></div><div className="footer-bottom"><span>© {new Date().getFullYear()} IsolabellArt</span><span>Independent art, directly from the artist.</span><span>Interactive preview · not the live shop</span></div></footer>
+    <AnimatePresence>{lightbox && selected && <motion.div className="lightbox" role="dialog" aria-modal="true" aria-label={`Zoomed view of ${selected.title}`} initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setLightbox(false)}><button className="lightbox-close" onClick={()=>setLightbox(false)} aria-label="Close image"><X/></button><div className="lightbox-toolbar" onClick={e=>e.stopPropagation()}><button onClick={()=>setZoom(z=>Math.max(1,z-.25))} aria-label="Zoom out" disabled={zoom<=1}><ZoomOut/></button><span>{Math.round(zoom*100)}%</span><button onClick={()=>setZoom(z=>Math.min(3,z+.25))} aria-label="Zoom in" disabled={zoom>=3}><ZoomIn/></button><button onClick={()=>setZoom(1)} aria-label="Reset zoom"><RotateCcw/></button></div><div className="lightbox-stage" onClick={e=>e.stopPropagation()} onWheel={e=>{e.preventDefault();setZoom(z=>Math.max(1,Math.min(3,z+(e.deltaY<0?.15:-.15))));}}><img src={selected.image} alt={`Enlarged ${selected.title}`} style={{transform:`scale(${zoom})`}} draggable="false"/></div><p>Use + / − or the mouse wheel to inspect the image · Esc to close</p></motion.div>}</AnimatePresence>
     <AnimatePresence>{toast && <motion.div className="toast" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,y:8}}>{toast}</motion.div>}</AnimatePresence>
   </div>;
 }
