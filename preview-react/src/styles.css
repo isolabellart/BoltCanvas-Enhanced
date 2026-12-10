@@ -230,3 +230,18 @@
  .thoughts-panel strong{font-size:25px}.manifesto blockquote{font-size:clamp(30px,8vw,42px)}.testimonial-author strong{font-size:21px}
  .footer-top>span,.footer-bottom{font-size:11px}
 }
+
+.site-shell[data-theme="dark"] .page-intro{color:#C5BFB4}
+.site-shell[data-theme="dark"] .detail-demo-price{color:#D18A62}
+.site-shell[data-theme="dark"] .art-meta-bottom,.site-shell[data-theme="dark"] .art-meta small{color:#C5BFB4}
+@media(max-width:620px){
+ .header{padding-left:8px;padding-right:8px}
+ .brand{flex:0 1 88px;width:88px;min-width:0}
+ .brand-logo,.brand-caption{width:88px}
+ .brand-logo{max-height:31px}
+ .brand-caption{font-size:5.5px;letter-spacing:.07em;white-space:nowrap}
+ .header-actions{gap:3px}
+ .language-switch{min-width:42px}
+ .theme-switch button{min-width:29px;padding:0 4px;font-size:8px}
+ .nostr-account-preview,.cart-button,.menu-button{width:27px;min-width:27px;flex-basis:27px}
+}
