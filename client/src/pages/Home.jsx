@@ -18,6 +18,7 @@ const DEFAULT_SETTINGS = {
   heroLine: "Quality pieces made for you and shipped with care.",
   heroEyebrow: "", heroTitleLine: "", heroTitleAccent: "", heroDescription: "",
   heroPrimaryCtaLabel: "", heroPrimaryCtaHref: "/gallery", heroSecondaryCtaLabel: "", heroSecondaryCtaHref: "/about",
+  manifestoQuote: "A painting does not finish a room. It begins a conversation with it.",
   radiusScale: "3xl",
   productsHeading: "Featured Products",
   featuredProductId: "",
@@ -355,6 +356,14 @@ export default function Home() {
         </ScrollReveal>
       )}
 
+
+      {settings && settings.manifestoQuote ? (
+        <ScrollReveal className="mt-14 mb-12 mx-auto max-w-4xl text-center">
+          <blockquote className="font-serif text-xl sm:text-2xl leading-relaxed text-[var(--ct-muted)]">
+            “{settings.manifestoQuote}”
+          </blockquote>
+        </ScrollReveal>
+      ) : null}
 
       {/* --- Embedded Code Section --- */}
       {settings && settings.embedCode && (

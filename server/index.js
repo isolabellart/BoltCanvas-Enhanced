@@ -1415,6 +1415,7 @@ app.put("/api/admin/settings", requireAdmin, (req, res) => {
     heroLine,
     heroEyebrow, heroTitleLine, heroTitleAccent, heroDescription,
     heroPrimaryCtaLabel, heroPrimaryCtaHref, heroSecondaryCtaLabel, heroSecondaryCtaHref,
+    manifestoQuote,
     radiusScale,
     displayFont, bodyFont,
     // NEW:
@@ -1446,6 +1447,7 @@ app.put("/api/admin/settings", requireAdmin, (req, res) => {
       storeName, contactNote, logo, logoDark, logoLight, favicon, productsHeading, featuredProductId, heroLine,
       heroEyebrow, heroTitleLine, heroTitleAccent, heroDescription,
       heroPrimaryCtaLabel, heroPrimaryCtaHref, heroSecondaryCtaLabel, heroSecondaryCtaHref,
+      manifestoQuote,
       radiusScale,
       displayFont, bodyFont,
       aboutTitle, aboutBody, aboutImage,

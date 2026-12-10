@@ -1998,6 +1998,7 @@ export const Settings = {
       heroPrimaryCtaHref: full.heroPrimaryCtaHref,
       heroSecondaryCtaLabel: full.heroSecondaryCtaLabel,
       heroSecondaryCtaHref: full.heroSecondaryCtaHref,
+      manifestoQuote: full.manifestoQuote,
       radiusScale: full.radiusScale,
       displayFont: full.displayFont,
       bodyFont: full.bodyFont,

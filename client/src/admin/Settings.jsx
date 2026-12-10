@@ -83,6 +83,7 @@ export default function Settings() {
     heroPrimaryCtaHref: "/gallery",
     heroSecondaryCtaLabel: "",
     heroSecondaryCtaHref: "/about",
+    manifestoQuote: "A painting does not finish a room. It begins a conversation with it.",
     brandCaption: "Original oil paintings",
     productsHeading: "Featured Products",
     featuredProductId: "",
@@ -478,6 +479,12 @@ export default function Settings() {
             <input className="px-4 py-3 rounded-2xl bg-slate-950 ring-1 ring-white/10" placeholder={t("Etichetta pulsante secondario", "Secondary button label")} value={s.heroSecondaryCtaLabel || ""} onChange={(e) => setS((prev) => ({ ...prev, heroSecondaryCtaLabel: e.target.value }))} />
             <input className="px-4 py-3 rounded-2xl bg-slate-950 ring-1 ring-white/10" placeholder={t("Destinazione, es. /about", "Destination, e.g. /about")} value={s.heroSecondaryCtaHref || ""} onChange={(e) => setS((prev) => ({ ...prev, heroSecondaryCtaHref: e.target.value }))} />
           </div>
+        </div>
+
+        <div className="mt-3 rounded-2xl border border-white/10 p-4 grid gap-3">
+          <div className="font-semibold">{t("Citazione homepage", "Homepage quotation")}</div>
+          <p className="text-xs text-white/60">{t("Testo indipendente, modificabile e visualizzato con carattere più piccolo nella sezione finale della homepage.", "Independent editable text, displayed in a smaller type size in the homepage closing section.")}</p>
+          <textarea rows={3} className="px-4 py-3 rounded-2xl bg-slate-950 ring-1 ring-white/10" value={s.manifestoQuote || ""} onChange={(e) => setS((prev) => ({ ...prev, manifestoQuote: e.target.value }))} placeholder={t("Scrivi la citazione", "Write the quotation")} />
         </div>
 
         {/* Brand caption shown below the uploaded store logo */}

@@ -475,3 +475,43 @@
  .cart-button.cart-attention{animation:none!important}
  .scroll-title{filter:none!important;clip-path:none!important}
 }
+
+/* Checkout preview and final shared pill geometry */
+.nostr-login-pill{height:42px;min-height:42px;border-radius:999px;padding:0 13px;border:1px solid var(--line);background:transparent}
+.manifesto blockquote{font-size:clamp(22px,3.4vw,39px);line-height:1.3;max-width:760px}
+.checkout-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:6vw;align-items:start}
+.checkout-form-panel,.checkout-summary{border:1px solid var(--line);padding:clamp(20px,3vw,36px);background:rgba(255,255,255,.18)}
+.checkout-summary{position:sticky;top:135px;background:#ece5d9}
+.checkout-step{display:flex;gap:15px;align-items:start;margin:10px 0 22px;padding-top:8px}
+.checkout-step>span{font:16px var(--serif);color:var(--copper)}
+.checkout-step h2,.checkout-summary h2{font:26px var(--serif);font-weight:400;margin:0 0 5px}
+.checkout-step p,.checkout-summary>p{font-size:11px;line-height:1.7;color:var(--stone);margin:0}
+.checkout-form-panel label{display:block;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--stone);margin:14px 0}
+.checkout-form-panel input,.checkout-form-panel select{display:block;width:100%;margin-top:8px;padding:13px 14px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:13px;letter-spacing:normal;text-transform:none;border-radius:0}
+.checkout-fields-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.checkout-methods{display:grid;gap:10px;margin:18px 0 24px}
+.checkout-method{display:flex;align-items:center;gap:13px;padding:14px;border:1px solid var(--line);background:transparent;color:var(--ink);text-align:left}
+.checkout-method.active{border-color:var(--copper);background:rgba(184,115,79,.08)}
+.checkout-method-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:19px}
+.checkout-method>span:nth-child(2){flex:1}
+.checkout-method strong,.checkout-summary-item strong{display:block;font:17px var(--serif);font-weight:400}
+.checkout-method small,.checkout-summary-item small{display:block;margin-top:4px;color:var(--stone);font-size:9px}
+.checkout-radio{width:15px;height:15px;border:1px solid var(--stone);border-radius:50%}
+.checkout-method.active .checkout-radio{border:4px solid var(--copper)}
+.checkout-submit{width:100%}
+.checkout-disclaimer{font-size:10px;color:var(--stone);line-height:1.7}
+.checkout-summary h2{margin:12px 0 22px}
+.checkout-summary-item{display:flex;align-items:center;gap:13px;padding:12px 0;border-bottom:1px solid var(--line)}
+.checkout-summary-item img{width:62px;height:62px;object-fit:cover}
+.checkout-total-row{display:flex;justify-content:space-between;gap:15px;padding:13px 0;border-bottom:1px solid var(--line);font-size:11px;color:var(--stone)}
+.checkout-total-row strong{color:var(--ink);font-weight:600;text-align:right}
+.checkout-grand-total{margin-top:8px;color:var(--ink);font-weight:600}
+.checkout-grand-total strong{font:18px var(--serif);color:var(--copper)}
+.site-shell[data-theme="dark"] .checkout-form-panel{background:#202321;border-color:rgba(241,234,223,.18)}
+.site-shell[data-theme="dark"] .checkout-summary{background:#252825;border-color:rgba(241,234,223,.18)}
+.site-shell[data-theme="dark"] .checkout-form-panel input,.site-shell[data-theme="dark"] .checkout-form-panel select{background:#171918;color:#F1EADF;border-color:rgba(241,234,223,.22)}
+.site-shell[data-theme="dark"] .checkout-method{color:#F1EADF;border-color:rgba(241,234,223,.2)}
+.site-shell[data-theme="dark"] .checkout-total-row strong{color:#F1EADF}
+.site-shell[data-theme="dark"] .checkout-grand-total strong{color:#D18A62}
+@media(max-width:850px){.checkout-layout{grid-template-columns:1fr}.checkout-summary{position:static;grid-row:1}.checkout-form-panel{grid-row:2}}
+@media(max-width:620px){.nostr-login-pill{height:34px;min-height:34px;padding:0 8px;font-size:9px}.manifesto blockquote{font-size:23px}.checkout-fields-two{grid-template-columns:1fr;gap:0}.checkout-summary,.checkout-form-panel{padding:20px}}
