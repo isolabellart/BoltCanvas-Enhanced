@@ -150,7 +150,7 @@ export default function App() {
 
       {page === "gallery" && <motion.main key="gallery" className="container page subpage" initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{duration:.4}}>
         <Reveal><span className="eyebrow">{tx("The collection","La collezione")}</span><h1 className="page-title">{tx("Paintings","Dipinti")}</h1><p className="page-intro">{tx("Six original works from the artist’s collection.","Sei opere originali dalla collezione dell’artista.")}</p></Reveal>
-        <div className="art-grid gallery-grid"><AnimatePresence mode="popLayout">{visibleWorks.map((work,i)=><ArtworkCard key={work.id} work={work} index={i} onOpen={openWork}/>)}</AnimatePresence></div>
+        <div className="art-grid gallery-grid"><AnimatePresence mode="popLayout">{visibleWorks.map((work,i)=><ArtworkCard key={work.id} work={work} index={i} onOpen={openWork} lang={lang}/>)}</AnimatePresence></div>
       </motion.main>}
 
       {page === "detail" && selected && <motion.main key="detail" className="container page subpage" initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} exit={{opacity:0}} transition={{duration:.35}}>
