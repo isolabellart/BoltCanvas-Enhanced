@@ -102,19 +102,11 @@ export default function App() {
             <Reveal delay={.16}><p>Original paintings, made slowly and offered directly. Each work is a one-of-one piece, shared from the studio to wherever you call home.</p></Reveal>
             <Reveal delay={.24}><div className="hero-actions"><button className="button-dark" onClick={() => navigate("gallery")}>Explore paintings <ArrowUpRight size={16}/></button><button className="text-action" onClick={() => navigate("about")}>A note from the artist <ArrowRight size={15}/></button></div></Reveal>
           </div>
-          <motion.div className="hero-art" style={{ y: heroY, scale: heroScale }}>
-            <img src={works[0].image} alt="Demonstration artwork, not an original catalogue photograph" fetchPriority="high"/>
-            <div className="hero-art-caption"><span>Studio atmosphere</span><span>01 / 06</span></div>
-          </motion.div>
-          <div className="hero-index">GENOA · INDEPENDENT ARTIST</div>
-        </section>
-
-        <section className="selected-section">
-          <div className="section-heading"><ScrollTitle><div><span className="eyebrow">One work, chosen with care</span><h2>Selected <em>artwork</em></h2></div></ScrollTitle><p>A closer look at a single piece before entering the collection.</p></div>
-          <div className="selected-work">
-            <Reveal className="selected-image"><img src={works[0].image} alt="Demonstration artwork photograph" loading="lazy"/><span className="image-index">SELECTED · 01</span></Reveal>
-            <Reveal className="selected-copy" delay={.12}><span className="eyebrow">From the collection <b className="demo-pill">Demo content</b></span><h3>Where the day ends</h3><p>{works[0].note}</p><div className="selected-price">2,400,000 <small>sats · sample price</small></div><button className="text-action" onClick={() => openWork(works[0])}>Discover this work <ArrowUpRight size={16}/></button></Reveal>
+          <div className="hero-feature">
+            <Reveal className="selected-image"><img src={works[0].image} alt="Demonstration artwork photograph" fetchPriority="high"/><span className="image-index">SELECTED · 01</span></Reveal>
+            <Reveal className="selected-copy" delay={.12}><span className="eyebrow">Selected <em>artwork</em> <b className="demo-pill">Demo content</b></span><h3>Where the day ends</h3><p>{works[0].note}</p><div className="selected-price">2,400,000 <small>sats · sample price</small></div><button className="text-action" onClick={() => openWork(works[0])}>Discover this work <ArrowUpRight size={16}/></button></Reveal>
           </div>
+          <div className="hero-index">GENOA · INDEPENDENT ARTIST</div>
         </section>
 
         <section className="collection-section">
