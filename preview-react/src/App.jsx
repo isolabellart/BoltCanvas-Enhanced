@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
-  AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform
+  AnimatePresence, motion, useReducedMotion, useScroll, useTransform
 } from "framer-motion";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Menu, ShoppingBag, UserRound, X, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
 
@@ -26,13 +26,12 @@ function Reveal({ children, className = "", delay = 0, y = 34 }) {
 }
 
 function ScrollTitle({ children, className = "" }) {
-  const ref = React.useRef(null);
-  const visible = useInView(ref, { once: true, amount: 0.2 });
   const reduce = useReducedMotion();
-  return <motion.div ref={ref} className={className}
-    initial={reduce ? false : { opacity: 0, y: 14 }}
-    animate={visible || reduce ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-    transition={reduce ? { duration: 0 } : { duration: .7, ease: [0.22, 1, 0.36, 1] }}>
+  return <motion.div className={`scroll-title ${className}`}
+    initial={reduce ? false : { opacity: 0, y: 24, filter: "blur(4px)" }}
+    whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+    viewport={{ once: true, amount: 0.28, margin: "0px 0px -8% 0px" }}
+    transition={reduce ? { duration: 0 } : { duration: .9, ease: [0.22, 1, 0.36, 1] }}>
     {children}
   </motion.div>;
 }
