@@ -32,7 +32,7 @@ jobs:
         shell: bash
         run: |
           test -s preview/index.html
-          awk '/<script>/{inside=1; next} /<\\/script>/{inside=0} inside' preview/index.html > "$RUNNER_TEMP/storefront-preview.js"
+          awk '/<script>/{inside=1; next} /<[/]script>/{inside=0} inside' preview/index.html > "$RUNNER_TEMP/storefront-preview.js"
           node --check "$RUNNER_TEMP/storefront-preview.js"
 
       - name: Enable and configure GitHub Pages
