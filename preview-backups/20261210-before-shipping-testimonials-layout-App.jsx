@@ -1,0 +1,160 @@
+import React, { useEffect, useState } from "react";
+import {
+  AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform
+} from "framer-motion";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Menu, ShoppingBag, X, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
+
+const works = [
+  { id: 1, title: "Where the day ends", price: "2,400,000", status: "available", year: "Demo entry", image: "https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&w=1500&q=85", note: "A study in the quiet shift between light and shadow." },
+  { id: 2, title: "The quiet distance", price: "1,850,000", status: "available", year: "Demo entry", image: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=1200&q=85", note: "A composition held between presence and absence." },
+  { id: 3, title: "A room for silence", price: "2,100,000", status: "available", year: "Demo entry", image: "https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=1200&q=85", note: "Colour, gesture and the memory of a place." },
+  { id: 4, title: "The shape of waiting", price: "—", status: "sold", year: "Archive demo", image: "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?auto=format&fit=crop&w=1200&q=85", note: "An archive example. Not an actual catalogue record." },
+  { id: 5, title: "After the rain", price: "—", status: "sold", year: "Archive demo", image: "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=1200&q=85", note: "An archive example. Not an actual catalogue record." },
+  { id: 6, title: "Between two shores", price: "1,650,000", status: "available", year: "Demo entry", image: "https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=1200&q=85&sat=-20", note: "A final sample work for the responsive grid." }
+];
+
+function Reveal({ children, className = "", delay = 0, y = 34 }) {
+  const ref = React.useRef(null);
+  const visible = useInView(ref, { once: true, amount: 0.16 });
+  const reduce = useReducedMotion();
+  return <motion.div ref={ref} className={className}
+    initial={reduce ? false : { opacity: 0, y }}
+    animate={visible || reduce ? { opacity: 1, y: 0 } : { opacity: 0, y }}
+    transition={reduce ? { duration: 0 } : { duration: .8, delay, ease: [0.22, 1, 0.36, 1] }}>
+    {children}
+  </motion.div>;
+}
+
+function ScrollTitle({ children, className = "" }) {
+  const ref = React.useRef(null);
+  const visible = useInView(ref, { once: true, amount: 0.2 });
+  const reduce = useReducedMotion();
+  return <motion.div ref={ref} className={className}
+    initial={reduce ? false : { opacity: 0, y: 14 }}
+    animate={visible || reduce ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+    transition={reduce ? { duration: 0 } : { duration: .7, ease: [0.22, 1, 0.36, 1] }}>
+    {children}
+  </motion.div>;
+}
+
+function ArtworkCard({ work, onOpen, index = 0 }) {
+  const reduce = useReducedMotion();
+  return <motion.button className="art-card" onClick={() => onOpen(work)} initial={reduce ? false : { opacity: 0, y: 28 }}
+    whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .12 }}
+    transition={reduce ? { duration: 0 } : { duration: .65, delay: index * .08 }}
+    whileHover={reduce ? {} : { y: -7 }} aria-label={`Open ${work.title}`}>
+    <span className="art-image-wrap"><img src={work.image} alt="Demonstration artwork photograph" loading="lazy" />
+      <span className={work.status === "sold" ? "art-badge sold" : "art-badge"}>{work.status === "sold" ? "Sold · demo" : "Preview work"}</span>
+      <span className="art-open"><ArrowUpRight size={19}/></span>
+    </span>
+    <span className="art-meta"><span><strong>{work.title}</strong><small>{work.year}</small></span><em>{work.price === "—" ? "Archive" : work.price + " sats"}</em></span>
+  </motion.button>;
+}
+
+export default function App() {
+  const reduce = useReducedMotion();
+  const [page, setPage] = useState("home");
+  const [selected, setSelected] = useState(null);
+  const [filter, setFilter] = useState("all");
+  const [cart, setCart] = useState([]);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [toast, setToast] = useState("");
+  const [lightbox, setLightbox] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const { scrollYProgress } = useScroll();
+  const heroY = useTransform(scrollYProgress, [0, .35], [0, reduce ? 0 : 100]);
+  const heroScale = useTransform(scrollYProgress, [0, .35], [1, reduce ? 1 : 1.08]);
+
+  useEffect(() => { window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); setMenuOpen(false); }, [page, selected, reduce]);
+  useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(""), 2300); return () => window.clearTimeout(timer); }, [toast]);
+  useEffect(() => { if (!lightbox) return; const onKey = (event) => { if (event.key === "Escape") setLightbox(false); }; window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, [lightbox]);
+
+  const navigate = (next) => { setSelected(null); setPage(next); };
+  const openWork = (work) => { setSelected(work); setPage("detail"); };
+  const addToCart = (work) => {
+    setCart((items) => items.some((item) => item.id === work.id) ? items : [...items, work]);
+    setToast("Added to the demonstration cart");
+  };
+  const visibleWorks = works.filter((work) => filter === "all" || (filter === "available" ? work.status === "available" : work.status === "sold"));
+
+  return <div className="site-shell">
+    <div className="preview-strip"><span>Interactive design preview</span><i>·</i> Demonstration images and catalogue data <i>·</i> No live checkout</div>
+    <motion.div className="scroll-progress" style={{ scaleX: scrollYProgress }} />
+    <header className="header">
+      <a className="brand" href="#top" onClick={(e) => { e.preventDefault(); navigate("home"); }}><span className="brand-mark">I</span><span>isolabellart<small>Original art · Bitcoin</small></span></a>
+      <nav className={menuOpen ? "nav open" : "nav"} aria-label="Main navigation">
+        {["home", "gallery", "about", "commissions"].map((item) => <button key={item} className={page === item ? "nav-active" : ""} onClick={() => navigate(item)}>{item === "home" ? "Home" : item === "gallery" ? "Paintings" : item}</button>)}
+      </nav>
+      <div className="header-actions">
+        <button className="cart-button" onClick={() => navigate("cart")} aria-label={`Open cart, ${cart.length} items`}><ShoppingBag size={18}/><span>{cart.length}</span></button>
+        <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close menu" : "Open menu"}>{menuOpen ? <X/> : <Menu/>}</button>
+      </div>
+    </header>
+
+    <AnimatePresence mode="wait">
+      {page === "home" && <motion.main key="home" className="container page" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:.35}}>
+        <section className="hero">
+          <div className="hero-copy">
+            <Reveal><span className="eyebrow">A quieter kind of collecting</span></Reveal>
+            <ScrollTitle className="hero-title-scroll"><h1>Art that holds<br/><em>the light.</em></h1></ScrollTitle>
+            <Reveal delay={.16}><p>Original paintings, made slowly and offered directly. Each work is a one-of-one piece, shared from the studio to wherever you call home.</p></Reveal>
+            <Reveal delay={.24}><div className="hero-actions"><button className="button-dark" onClick={() => navigate("gallery")}>Explore paintings <ArrowUpRight size={16}/></button><button className="text-action" onClick={() => navigate("about")}>A note from the artist <ArrowRight size={15}/></button></div></Reveal>
+          </div>
+          <motion.div className="hero-art" style={{ y: heroY, scale: heroScale }}>
+            <img src={works[0].image} alt="Demonstration artwork, not an original catalogue photograph" fetchPriority="high"/>
+            <div className="hero-art-caption"><span>Studio atmosphere</span><span>01 / 06</span></div>
+          </motion.div>
+          <div className="hero-index">GENOA · INDEPENDENT ARTIST</div>
+        </section>
+
+        <section className="selected-section">
+          <div className="section-heading"><ScrollTitle><div><span className="eyebrow">One work, chosen with care</span><h2>Selected artwork</h2></div></ScrollTitle><p>A closer look at a single piece before entering the collection.</p></div>
+          <div className="selected-work">
+            <Reveal className="selected-image"><img src={works[0].image} alt="Demonstration artwork photograph" loading="lazy"/><span className="image-index">SELECTED · 01</span></Reveal>
+            <Reveal className="selected-copy" delay={.12}><span className="eyebrow">From the collection <b className="demo-pill">Demo content</b></span><h3>Where the day ends</h3><p>{works[0].note}</p><div className="selected-price">2,400,000 <small>sats · sample price</small></div><button className="text-action" onClick={() => openWork(works[0])}>Discover this work <ArrowUpRight size={16}/></button></Reveal>
+          </div>
+        </section>
+
+        <section className="collection-section">
+          <div className="section-heading"><ScrollTitle><div><span className="eyebrow">The collection</span><h2>Paintings Available</h2></div></ScrollTitle><button className="text-action" onClick={() => navigate("gallery")}>View all paintings <ArrowRight size={16}/></button></div>
+          <div className="art-grid">{works.filter(w => w.status === "available").slice(0,3).map((work,i) => <ArtworkCard key={work.id} work={work} index={i} onOpen={openWork}/>)}</div>
+        </section>
+
+        <section className="manifesto"><ScrollTitle><span className="eyebrow">A thought from the studio</span><blockquote>“A painting does not finish a room.<br/>It begins a conversation with it.”</blockquote></ScrollTitle><span className="manifesto-rule"/><small>ISOLABELLART · STUDIO NOTES</small></section>
+        <Reveal className="contact-band"><div><span className="eyebrow">A conversation begins here</span><h2>Something on your mind?</h2></div><button className="button-light" onClick={() => navigate("commissions")}>Get in touch <ArrowUpRight size={16}/></button></Reveal>
+      </motion.main>}
+
+      {page === "gallery" && <motion.main key="gallery" className="container page subpage" initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{duration:.4}}>
+        <Reveal><span className="eyebrow">The collection</span><h1 className="page-title">Paintings</h1><p className="page-intro">Original works, each one unique. Browse the demonstration collection; the final preview will use verified catalogue photographs and details.</p></Reveal>
+        <div className="filter-row">{[["all","All works"],["available","Available"],["sold","Sold archive"]].map(([value,label])=><button key={value} className={filter===value?"filter active":"filter"} onClick={()=>setFilter(value)}>{label}</button>)}</div>
+        <div className="art-grid gallery-grid"><AnimatePresence mode="popLayout">{visibleWorks.map((work,i)=><ArtworkCard key={work.id} work={work} index={i} onOpen={openWork}/>)}</AnimatePresence></div>
+      </motion.main>}
+
+      {page === "detail" && selected && <motion.main key="detail" className="container page subpage" initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} exit={{opacity:0}} transition={{duration:.35}}>
+        <button className="back-link" onClick={()=>navigate("gallery")}><ArrowLeft size={16}/> Back to paintings</button>
+        <div className="detail-layout"><div className="detail-image"><button className="detail-zoom-trigger" onClick={()=>{setZoom(1);setLightbox(true);}} aria-label="Enlarge artwork"><img src={selected.image} alt="Demonstration artwork photograph"/><span className="image-index">DEMO IMAGE · CLICK TO ZOOM</span><span className="zoom-hint"><ZoomIn size={17}/> View details</span></button></div>
+          <Reveal className="detail-copy" delay={.12}><span className="eyebrow">Original painting <b className="demo-pill">Demo content</b></span><h1>{selected.title}</h1><p>{selected.note}</p><div className="detail-price">{selected.price === "—" ? "Archive work" : <>{selected.price} <small>sats · sample price</small></>}</div><div className="detail-facts"><span>Availability</span><strong>{selected.status === "sold" ? "Sold · sample status" : "Available · sample status"}</strong><span>Artwork details</span><strong>To be connected to verified catalogue data</strong></div>{selected.status === "available" && <button className="button-dark full-button" onClick={()=>addToCart(selected)}>Add to demo cart <ShoppingBag size={16}/></button>}<p className="detail-disclaimer">Demonstration only. No order, invoice, payment or customer data is created.</p></Reveal></div>
+      </motion.main>}
+
+      {page === "about" && <motion.main key="about" className="container page subpage" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}>
+        <Reveal><span className="eyebrow">Behind the work</span><h1 className="page-title">About the artist</h1><p className="page-intro">A personal space for the story, practice and point of view behind IsolabellArt.</p></Reveal>
+        <div className="about-layout"><Reveal className="about-image"><img src={works[2].image} alt="Demonstration art studio image"/></Reveal><Reveal className="about-copy" delay={.12}><span className="eyebrow">A note from the studio</span><h2>Where the day ends.</h2><p>This is where the artist's own words will live: the return to painting, the quiet work of the studio, and the ideas that move from one canvas to the next.</p><p>The preview deliberately leaves biographical details, dates and provenance open until the final text is confirmed.</p><button className="text-action" onClick={()=>navigate("commissions")}>Start a conversation <ArrowUpRight size={16}/></button></Reveal></div>
+      </motion.main>}
+
+      {page === "commissions" && <motion.main key="commissions" className="container page subpage" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}>
+        <Reveal><span className="eyebrow">A conversation begins here</span><h1 className="page-title">Commissions & contact</h1><p className="page-intro">A direct, personal way to ask about a work or a possible commission.</p></Reveal>
+        <Reveal className="contact-form"><p>This is a non-sending form demonstration. It will not transmit or store your information.</p><label>Your name<input placeholder="Name" /></label><label>Email address<input type="email" placeholder="you@example.com"/></label><label>A few words<textarea rows="5" placeholder="Tell me what you have in mind…"/></label><button className="button-dark" onClick={()=>setToast("Preview only — no message was sent")}>Test the interaction <ArrowUpRight size={16}/></button></Reveal>
+      </motion.main>}
+
+      {page === "cart" && <motion.main key="cart" className="container page subpage" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}>
+        <Reveal><span className="eyebrow">Your selection</span><h1 className="page-title">Demo cart</h1><p className="page-intro">A local interaction only. Nothing is sent to the shop and checkout is disabled.</p></Reveal>
+        <div className="cart-list">{cart.length === 0 ? <p className="empty-cart">Your selection is waiting. <button className="text-action" onClick={()=>navigate("gallery")}>Browse paintings <ArrowRight size={15}/></button></p> : cart.map(work=><div className="cart-row" key={work.id}><img src={work.image} alt=""/><div><strong>{work.title}</strong><small>{work.price} sats · sample price</small></div><button onClick={()=>setCart(items=>items.filter(item=>item.id!==work.id))}>Remove</button></div>)}</div>
+        {cart.length>0 && <button className="button-dark" onClick={()=>setToast("Demo only — checkout is disabled")}>Continue <ArrowRight size={16}/></button>}
+      </motion.main>}
+    </AnimatePresence>
+
+    <footer className="footer"><div className="footer-top"><a className="footer-brand" onClick={()=>navigate("home")}>isolabellart</a><span>Original art · Bitcoin</span><button onClick={()=>navigate("gallery")}>Explore the collection <ArrowUpRight size={15}/></button></div><div className="footer-bottom"><span>© {new Date().getFullYear()} IsolabellArt</span><span>Independent art, directly from the artist.</span><span>Interactive preview · not the live shop</span></div></footer>
+    <AnimatePresence>{lightbox && selected && <motion.div className="lightbox" role="dialog" aria-modal="true" aria-label={`Zoomed view of ${selected.title}`} initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setLightbox(false)}><button className="lightbox-close" onClick={()=>setLightbox(false)} aria-label="Close image"><X/></button><div className="lightbox-toolbar" onClick={e=>e.stopPropagation()}><button onClick={()=>setZoom(z=>Math.max(1,z-.25))} aria-label="Zoom out" disabled={zoom<=1}><ZoomOut/></button><span>{Math.round(zoom*100)}%</span><button onClick={()=>setZoom(z=>Math.min(3,z+.25))} aria-label="Zoom in" disabled={zoom>=3}><ZoomIn/></button><button onClick={()=>setZoom(1)} aria-label="Reset zoom"><RotateCcw/></button></div><div className="lightbox-stage" onClick={e=>e.stopPropagation()} onWheel={e=>{e.preventDefault();setZoom(z=>Math.max(1,Math.min(3,z+(e.deltaY<0?.15:-.15))));}}><img src={selected.image} alt={`Enlarged ${selected.title}`} style={{transform:`scale(${zoom})`}} draggable="false"/></div><p>Use + / − or the mouse wheel to inspect the image · Esc to close</p></motion.div>}</AnimatePresence>
+    <AnimatePresence>{toast && <motion.div className="toast" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,y:8}}>{toast}</motion.div>}</AnimatePresence>
+  </div>;
+}
