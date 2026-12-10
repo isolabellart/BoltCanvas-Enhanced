@@ -75,6 +75,7 @@ export default function Settings() {
     favicon: "",
     // New/extended fields
     heroLine: "Quality pieces made for you and shipped with care.",
+    brandCaption: "Original oil paintings",
     productsHeading: "Featured Products",
     featuredProductId: "",
     radiusScale: "3xl",
@@ -455,6 +456,22 @@ export default function Settings() {
           value={s.heroLine}
           onChange={(e) => setS({ ...s, heroLine: e.target.value })}
         />
+
+        {/* Brand caption shown below the uploaded store logo */}
+        <div className="grid gap-2">
+          <label className="text-sm text-white/70">
+            {t("Dicitura sotto il logo", "Text below the logo")}
+          </label>
+          <input
+            className="px-4 py-3 rounded-2xl bg-slate-950 ring-1 ring-white/10"
+            placeholder={t("Es. Original oil paintings", "E.g. Original oil paintings")}
+            value={s.brandCaption}
+            onChange={(e) => setS({ ...s, brandCaption: e.target.value })}
+          />
+          <p className="text-xs text-white/50">
+            {t("Testo breve visualizzato sotto il logo nell’intestazione del negozio.", "Short text displayed below the logo in the store header.")}
+          </p>
+        </div>
 
         {/* Card corner radius scale */}
         <div className="grid sm:grid-cols-2 gap-3">
