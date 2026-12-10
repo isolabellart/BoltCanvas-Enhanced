@@ -28,9 +28,9 @@ function Reveal({ children, className = "", delay = 0, y = 34 }) {
 function ScrollTitle({ children, className = "" }) {
   const reduce = useReducedMotion();
   return <motion.div className={`scroll-title ${className}`}
-    initial={reduce ? false : { opacity: 0, y: 42, rotateX: -9, clipPath: "inset(0 0 100% 0)", filter: "blur(7px)" }}
-    whileInView={reduce ? undefined : { opacity: 1, y: 0, rotateX: 0, clipPath: "inset(0 0 0% 0)", filter: "blur(0px)" }}
-    viewport={{ once: true, amount: .35 }}
+    initial={reduce ? false : { y: 16, rotateX: -4, filter: "blur(3px)" }}
+    whileInView={reduce ? undefined : { y: 0, rotateX: 0, filter: "blur(0px)" }}
+    viewport={{ once: true, amount: .12 }}
     transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 88, damping: 17, mass: .85 }}>
     {children}
   </motion.div>;
