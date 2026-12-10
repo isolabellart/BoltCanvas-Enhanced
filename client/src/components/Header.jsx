@@ -496,7 +496,7 @@ export default function Header() {
               ) : (
                 <button
                   onClick={signInWithNostr}
-                  className="site-nav-control site-nav-login-control hidden lg:inline-flex h-10 items-center px-3 rounded-xl bg-[#642e27] text-[#fff4e6] hover:bg-[#d8b363] hover:text-[#11110f] ring-1 ring-[#B8734F]/35 focus-visible:ring-2 focus-visible:ring-[#d8b363]"
+                  className="site-nav-control site-nav-login-control hidden lg:inline-flex h-10 items-center justify-center px-4 rounded-full border border-[#B8734F]/45 bg-transparent text-[#F5F0E6] hover:bg-[#B8734F]/15 hover:border-[#B8734F] ring-0 focus-visible:ring-2 focus-visible:ring-[#d8b363]"
                   title="Login with Nostr"
                 >
                   Login with Nostr
@@ -551,7 +551,7 @@ export default function Header() {
                 ) : (
                   <button
                     onClick={signInWithNostr}
-                    className="site-nav-control site-nav-login-control lg:hidden inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 rounded-xl bg-[#B8734F] text-[#292B2A] hover:bg-[#C4815E] ring-1 ring-[#B8734F]/35 focus-visible:ring-2 focus-visible:ring-[#B8734F] text-xs font-medium"
+                    className="site-nav-control site-nav-login-control lg:hidden inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-3 rounded-full border border-[#B8734F]/45 bg-transparent text-[#F5F0E6] hover:bg-[#B8734F]/15 focus-visible:ring-2 focus-visible:ring-[#B8734F] text-xs font-medium"
                     title="Nostr Login"
                     aria-label="Nostr Login"
                   >

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import {
   AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform
 } from "framer-motion";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Menu, ShoppingBag, UserRound, X, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, LogIn, Menu, ShoppingBag, X, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
 
 const works = [
   { id: 1, shape: "panorama", title: "Eternal Moment", image: "/BoltCanvas-Enhanced/assets/eternal-moment.jpeg", demoStatus: "available", techniqueEn: "Oil on board", techniqueIt: "Olio su tavola", completedEn: "September 4, 2025", completedIt: "4 settembre 2025", dimensions: "50 × 20 cm", priceSats: 1250000 },
@@ -198,7 +198,7 @@ export default function App() {
       <div className="header-actions">
         <div className="language-switch" role="group" aria-label={tx("Choose language","Scegli la lingua")}><button className={lang==="en"?"active":""} onClick={()=>setLang("en")} aria-pressed={lang==="en"}>EN</button><button className={lang==="it"?"active":""} onClick={()=>setLang("it")} aria-pressed={lang==="it"}>IT</button></div>
         <div className="theme-switch" role="group" aria-label={tx("Choose appearance","Scegli la grafica")}><button className={theme==="dark"?"active":""} onClick={()=>setTheme("dark")} aria-pressed={theme==="dark"}>Dark</button><button className={theme==="light"?"active":""} onClick={()=>setTheme("light")} aria-pressed={theme==="light"}>Light</button></div>
-        <div className="nostr-account-preview" role="img" aria-label={tx("Nostr account avatar will appear here when connected","Qui apparirà l’avatar Nostr quando sarai collegato")} title={tx("Nostr account · preview placeholder","Account Nostr · segnaposto anteprima")}><UserRound size={18}/><span className="nostr-account-dot"/></div>
+        <button type="button" className="nostr-login-pill" onClick={() => setToast(tx("Nostr authentication is available on the live store.","L’autenticazione Nostr è disponibile nel negozio attivo."))} aria-label={tx("Login with Nostr","Accedi con Nostr")} title={tx("Login with Nostr","Accedi con Nostr")}><LogIn size={15}/><span>Nostr Login</span></button>
         <button key={cartPulse} className={`cart-button${cartAttention ? " cart-attention" : ""}`} onClick={() => { setCartAttention(false); navigate("cart"); }} aria-label={tx(`Open cart, ${cart.length} items`,`Apri carrello, ${cart.length} articoli`)}><ShoppingBag size={18}/><span>{cart.length}</span></button>
         <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? tx("Close menu","Chiudi menu") : tx("Open menu","Apri menu")}>{menuOpen ? <X/> : <Menu/>}</button>
       </div>

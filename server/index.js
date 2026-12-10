@@ -1413,6 +1413,8 @@ app.put("/api/admin/settings", requireAdmin, (req, res) => {
     productsHeading,
     featuredProductId,
     heroLine,
+    heroEyebrow, heroTitleLine, heroTitleAccent, heroDescription,
+    heroPrimaryCtaLabel, heroPrimaryCtaHref, heroSecondaryCtaLabel, heroSecondaryCtaHref,
     radiusScale,
     displayFont, bodyFont,
     // NEW:
@@ -1441,7 +1443,10 @@ app.put("/api/admin/settings", requireAdmin, (req, res) => {
   } = req.body || {};
   res.json(
     Settings.setAll({
-      storeName, contactNote, logo, logoDark, logoLight, favicon, productsHeading, featuredProductId, heroLine, radiusScale,
+      storeName, contactNote, logo, logoDark, logoLight, favicon, productsHeading, featuredProductId, heroLine,
+      heroEyebrow, heroTitleLine, heroTitleAccent, heroDescription,
+      heroPrimaryCtaLabel, heroPrimaryCtaHref, heroSecondaryCtaLabel, heroSecondaryCtaHref,
+      radiusScale,
       displayFont, bodyFont,
       aboutTitle, aboutBody, aboutImage,
       heroCtaLabel, heroCtaHref,

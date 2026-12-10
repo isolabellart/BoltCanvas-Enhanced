@@ -16,6 +16,8 @@ const DEFAULT_SETTINGS = {
   logoLight: "",
   storeName: "Your Shop Name",
   heroLine: "Quality pieces made for you and shipped with care.",
+  heroEyebrow: "", heroTitleLine: "", heroTitleAccent: "", heroDescription: "",
+  heroPrimaryCtaLabel: "", heroPrimaryCtaHref: "/gallery", heroSecondaryCtaLabel: "", heroSecondaryCtaHref: "/about",
   radiusScale: "3xl",
   productsHeading: "Featured Products",
   featuredProductId: "",
@@ -198,6 +200,23 @@ export default function Home() {
               decoding="async"
             />
           </motion.div>
+        ) : null}
+        {settings.heroEyebrow || settings.heroTitleLine || settings.heroTitleAccent || settings.heroDescription ? (
+          <div className="mx-auto mb-5 max-w-3xl text-center">
+            {settings.heroEyebrow ? <p className="mb-3 text-sm font-semibold uppercase tracking-[0.16em] text-[var(--ct-accent)]">{settings.heroEyebrow}</p> : null}
+            {settings.heroTitleLine || settings.heroTitleAccent ? (
+              <h1 className="heading text-4xl sm:text-5xl lg:text-6xl leading-tight text-[var(--ct-text)]">
+                {settings.heroTitleLine} {settings.heroTitleAccent ? <em className="not-italic text-[var(--ct-accent)]">{settings.heroTitleAccent}</em> : null}
+              </h1>
+            ) : null}
+            {settings.heroDescription ? <p className="mx-auto mt-4 max-w-2xl text-base sm:text-lg leading-relaxed text-[var(--ct-muted)]">{settings.heroDescription}</p> : null}
+            {(settings.heroPrimaryCtaLabel || settings.heroSecondaryCtaLabel) ? (
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                {settings.heroPrimaryCtaLabel ? <Link to={settings.heroPrimaryCtaHref || "/gallery"} className="pay-now-btn">{settings.heroPrimaryCtaLabel}</Link> : null}
+                {settings.heroSecondaryCtaLabel ? <Link to={settings.heroSecondaryCtaHref || "/about"} className="inline-flex items-center justify-center rounded-2xl border border-[var(--ct-border)] px-5 py-3 font-semibold text-[var(--ct-text)] hover:border-[var(--ct-accent)]">{settings.heroSecondaryCtaLabel}</Link> : null}
+              </div>
+            ) : null}
+          </div>
         ) : null}
         {/* ⬇️ Store name removed from Home per request */}
         {settings.heroLine && (
