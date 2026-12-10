@@ -27,12 +27,14 @@ function Reveal({ children, className = "", delay = 0, y = 34 }) {
 
 function ScrollTitle({ children, className = "" }) {
   const ref = React.useRef(null);
+  const visible = useInView(ref, { once: true, amount: 0.2 });
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 85%", "end 18%"] });
-  const scale = useTransform(scrollYProgress, [0, .72, 1], [1, 1.13, 1.2]);
-  const opacity = useTransform(scrollYProgress, [0, .68, 1], [1, .72, 0]);
-  const y = useTransform(scrollYProgress, [0, 1], [0, -34]);
-  return <motion.div ref={ref} className={className} style={reduce ? {} : { scale, opacity, y, transformOrigin: "left center" }}>{children}</motion.div>;
+  return <motion.div ref={ref} className={className}
+    initial={reduce ? false : { opacity: 0, y: 14 }}
+    animate={visible || reduce ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+    transition={reduce ? { duration: 0 } : { duration: .7, ease: [0.22, 1, 0.36, 1] }}>
+    {children}
+  </motion.div>;
 }
 
 function ArtworkCard({ work, onOpen, index = 0 }) {
