@@ -165,3 +165,39 @@ body{background:#171816;color:#eee8dc}
  .testimonial-images img{height:138px}
  .testimonial-single img{height:auto}
 }
+
+
+/* Integrated editorial hero: keep the complete Selected artwork feature */
+.hero{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:4.2vw;min-height:690px;padding-top:62px;padding-bottom:76px}
+.hero-copy{padding:12px 0 34px}
+.hero-feature{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);align-items:stretch;min-width:0;background:#242622;border:1px solid rgba(238,232,220,.12);border-radius:18px;overflow:hidden;box-shadow:0 22px 58px rgba(0,0,0,.2)}
+.hero-feature .selected-image{height:440px;min-width:0}
+.hero-feature .selected-image img{filter:saturate(.88)}
+.hero-feature .selected-copy{padding:34px 26px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0}
+.hero-feature .selected-copy .eyebrow{font-size:9px;line-height:1.7}
+.hero-feature .selected-copy h3{font-size:clamp(29px,3vw,42px);line-height:1.08;color:#f5f0e6;margin:20px 0 14px}
+.hero-feature .selected-copy p{font-size:13px;line-height:1.8;color:#c8c0b4}
+.hero-feature .selected-price{font-size:22px;margin:18px 0 22px}
+.hero-feature .selected-price small{display:block;margin-top:5px}
+.hero-feature .text-action{color:#eee8dc}
+.hero-feature .demo-pill{display:inline-block;margin:7px 0 0}
+.hero-index{bottom:24px}
+@media(max-width:850px){
+ .hero{grid-template-columns:1fr;gap:30px;min-height:0;padding:58px 0 70px}
+ .hero-copy{max-width:720px;padding:0}
+ .hero-feature{grid-template-columns:1.05fr .95fr}
+ .hero-feature .selected-image{height:390px}
+ .hero-feature .selected-copy{padding:28px}
+ .hero-index{bottom:22px}
+}
+@media(max-width:620px){
+ .hero{padding:43px 0 64px;gap:25px}
+ .hero h1{font-size:clamp(52px,14vw,66px);line-height:1.02}
+ .hero-feature{grid-template-columns:1fr;border-radius:14px}
+ .hero-feature .selected-image{height:clamp(250px,78vw,360px)}
+ .hero-feature .selected-copy{padding:23px 21px 26px}
+ .hero-feature .selected-copy h3{font-size:38px;margin:14px 0 10px}
+ .hero-feature .selected-copy p{font-size:13px;margin:0}
+ .hero-feature .selected-price{margin:15px 0 18px}
+ .hero-index{bottom:18px}
+}
