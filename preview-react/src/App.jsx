@@ -121,7 +121,7 @@ export default function App() {
     <div className="preview-strip"><span>{tx("Interactive design preview","Anteprima interattiva")}</span><i>·</i> {tx("Original artwork · preview","Opere originali · anteprima")} <i>·</i> {tx("No live checkout","Nessun acquisto reale")}</div>
     <motion.div className="scroll-progress" style={{ scaleX: scrollYProgress }} />
     <header className="header">
-      <a className="brand" href="#top" onClick={(e) => { e.preventDefault(); navigate("home"); }}><img className="brand-logo" src="/BoltCanvas-Enhanced/assets/isolabellart-logo.webp" alt="Isolabellart"/><span className="brand-caption">Original oil paintings</span></a>
+      <a className="brand" href="#top" onClick={(e) => { e.preventDefault(); navigate("home"); }}><img className="brand-logo" src="/BoltCanvas-Enhanced/assets/isolabellart-logo-cropped.webp" alt="Isolabellart"/><span className="brand-caption">Original oil paintings</span></a>
       <nav className={menuOpen ? "nav open" : "nav"} aria-label={tx("Main navigation","Navigazione principale")}>
         {["home", "gallery", "about", "commissions"].map((item) => <button key={item} className={page === item ? "nav-active" : ""} onClick={() => navigate(item)}>{item === "home" ? tx("Home","Home") : item === "gallery" ? tx("Paintings","Dipinti") : item === "about" ? tx("About","L’artista") : tx("Commissions","Commissioni")}</button>)}
       </nav>
