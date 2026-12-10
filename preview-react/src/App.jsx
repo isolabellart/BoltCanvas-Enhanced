@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
-  AnimatePresence, motion, useReducedMotion, useScroll, useTransform
+  AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform
 } from "framer-motion";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Menu, ShoppingBag, UserRound, X, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
 
