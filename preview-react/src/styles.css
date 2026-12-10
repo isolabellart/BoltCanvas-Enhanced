@@ -440,3 +440,27 @@ body{background:#171816;color:#eee8dc}
     border:0!important;border-radius:0!important;background:transparent!important;
   }
 }
+
+
+/* Keep featured and detail paintings uncropped as well */
+.selected-image,.detail-image{
+  height:auto!important;
+  min-height:0;
+  overflow:visible!important;
+  background:transparent!important;
+}
+.selected-image img,.detail-image img,.detail-zoom-trigger img{
+  display:block;
+  width:100%;
+  height:auto!important;
+  max-height:none!important;
+  object-fit:contain!important;
+  object-position:center;
+}
+.detail-zoom-trigger{
+  position:relative!important;
+  display:block;
+  width:100%;
+  height:auto!important;
+  overflow:visible!important;
+}
