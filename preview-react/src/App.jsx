@@ -5,12 +5,12 @@ import {
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Menu, ShoppingBag, X, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
 
 const works = [
-  { id: 1, title: "Where the day ends", price: "2,400,000", status: "available", year: "Demo entry", image: "https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&w=1500&q=85", note: "A study in the quiet shift between light and shadow." },
-  { id: 2, title: "The quiet distance", price: "1,850,000", status: "available", year: "Demo entry", image: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=1200&q=85", note: "A composition held between presence and absence." },
-  { id: 3, title: "A room for silence", price: "2,100,000", status: "available", year: "Demo entry", image: "https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=1200&q=85", note: "Colour, gesture and the memory of a place." },
-  { id: 4, title: "The shape of waiting", price: "—", status: "sold", year: "Archive demo", image: "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?auto=format&fit=crop&w=1200&q=85", note: "An archive example. Not an actual catalogue record." },
-  { id: 5, title: "After the rain", price: "—", status: "sold", year: "Archive demo", image: "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=1200&q=85", note: "An archive example. Not an actual catalogue record." },
-  { id: 6, title: "Between two shores", price: "1,650,000", status: "available", year: "Demo entry", image: "https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=1200&q=85&sat=-20", note: "A final sample work for the responsive grid." }
+  { id: 1, shape: "landscape", title: "Where the day ends", price: "2,400,000", status: "available", year: "Demo entry", image: "https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&w=1500&q=85", note: "A study in the quiet shift between light and shadow." },
+  { id: 2, shape: "portrait", title: "The quiet distance", price: "1,850,000", status: "available", year: "Demo entry", image: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=1200&q=85", note: "A composition held between presence and absence." },
+  { id: 3, shape: "square", title: "A room for silence", price: "2,100,000", status: "available", year: "Demo entry", image: "https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=1200&q=85", note: "Colour, gesture and the memory of a place." },
+  { id: 4, shape: "portrait", title: "The shape of waiting", price: "—", status: "sold", year: "Archive demo", image: "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?auto=format&fit=crop&w=1200&q=85", note: "An archive example. Not an actual catalogue record." },
+  { id: 5, shape: "landscape", title: "After the rain", price: "—", status: "sold", year: "Archive demo", image: "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=1200&q=85", note: "An archive example. Not an actual catalogue record." },
+  { id: 6, shape: "square", title: "Between two shores", price: "1,650,000", status: "available", year: "Demo entry", image: "https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=1200&q=85&sat=-20", note: "A final sample work for the responsive grid." }
 ];
 
 function Reveal({ children, className = "", delay = 0, y = 34 }) {
@@ -39,7 +39,7 @@ function ScrollTitle({ children, className = "" }) {
 
 function ArtworkCard({ work, onOpen, index = 0 }) {
   const reduce = useReducedMotion();
-  return <motion.button className="art-card" onClick={() => onOpen(work)} initial={reduce ? false : { opacity: 0, y: 28 }}
+  return <motion.button className={`art-card shape-${work.shape || "portrait"}`} onClick={() => onOpen(work)} initial={reduce ? false : { opacity: 0, y: 28 }}
     whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .12 }}
     transition={reduce ? { duration: 0 } : { duration: .65, delay: index * .08 }}
     whileHover={reduce ? {} : { y: -7 }} aria-label={`Open ${work.title}`}>
@@ -56,7 +56,7 @@ export default function App() {
   const [page, setPage] = useState("home");
   const [selected, setSelected] = useState(null);
   const [filter, setFilter] = useState("all");
-  const [cart, setCart] = useState([]);
+  const [cart, setCart] = useState([]);\n  const [cartAttention, setCartAttention] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [toast, setToast] = useState("");
   const [lightbox, setLightbox] = useState(false);
@@ -73,7 +73,7 @@ export default function App() {
   const openWork = (work) => { setSelected(work); setPage("detail"); };
   const addToCart = (work) => {
     setCart((items) => items.some((item) => item.id === work.id) ? items : [...items, work]);
-    setToast("Added to the demonstration cart");
+    setCartAttention(true);\n    setToast("Added to the demonstration cart");
   };
   const visibleWorks = works.filter((work) => filter === "all" || (filter === "available" ? work.status === "available" : work.status === "sold"));
 
@@ -86,7 +86,7 @@ export default function App() {
         {["home", "gallery", "about", "commissions"].map((item) => <button key={item} className={page === item ? "nav-active" : ""} onClick={() => navigate(item)}>{item === "home" ? "Home" : item === "gallery" ? "Paintings" : item}</button>)}
       </nav>
       <div className="header-actions">
-        <button className="cart-button" onClick={() => navigate("cart")} aria-label={`Open cart, ${cart.length} items`}><ShoppingBag size={18}/><span>{cart.length}</span></button>
+        <button className={`cart-button${cartAttention ? " cart-attention" : ""}`} onClick={() => { setCartAttention(false); navigate("cart"); }} aria-label={`Open cart, ${cart.length} items`}><ShoppingBag size={18}/><span>{cart.length}</span></button>
         <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close menu" : "Open menu"}>{menuOpen ? <X/> : <Menu/>}</button>
       </div>
     </header>
@@ -108,7 +108,7 @@ export default function App() {
         </section>
 
         <section className="selected-section">
-          <div className="section-heading"><ScrollTitle><div><span className="eyebrow">One work, chosen with care</span><h2>Selected artwork</h2></div></ScrollTitle><p>A closer look at a single piece before entering the collection.</p></div>
+          <div className="section-heading"><ScrollTitle><div><span className="eyebrow">One work, chosen with care</span><h2>Selected <em>artwork</em></h2></div></ScrollTitle><p>A closer look at a single piece before entering the collection.</p></div>
           <div className="selected-work">
             <Reveal className="selected-image"><img src={works[0].image} alt="Demonstration artwork photograph" loading="lazy"/><span className="image-index">SELECTED · 01</span></Reveal>
             <Reveal className="selected-copy" delay={.12}><span className="eyebrow">From the collection <b className="demo-pill">Demo content</b></span><h3>Where the day ends</h3><p>{works[0].note}</p><div className="selected-price">2,400,000 <small>sats · sample price</small></div><button className="text-action" onClick={() => openWork(works[0])}>Discover this work <ArrowUpRight size={16}/></button></Reveal>
@@ -116,11 +116,11 @@ export default function App() {
         </section>
 
         <section className="collection-section">
-          <div className="section-heading"><ScrollTitle><div><span className="eyebrow">The collection</span><h2>Paintings Available</h2></div></ScrollTitle><button className="text-action" onClick={() => navigate("gallery")}>View all paintings <ArrowRight size={16}/></button></div>
+          <div className="section-heading"><ScrollTitle><div><span className="eyebrow">The collection</span><h2>Paintings <em>Available</em></h2></div></ScrollTitle><button className="text-action" onClick={() => navigate("gallery")}>View all paintings <ArrowRight size={16}/></button></div>
           <div className="art-grid">{works.filter(w => w.status === "available").slice(0,3).map((work,i) => <ArtworkCard key={work.id} work={work} index={i} onOpen={openWork}/>)}</div>
         </section>
 
-        <section className="manifesto"><ScrollTitle><span className="eyebrow">A thought from the studio</span><blockquote>“A painting does not finish a room.<br/>It begins a conversation with it.”</blockquote></ScrollTitle><span className="manifesto-rule"/><small>ISOLABELLART · STUDIO NOTES</small></section>
+        <section className="shipping-section"><Reveal><div className="section-heading"><div><span className="eyebrow">From studio to your door</span><h2>How shipping <em>works</em></h2></div><p>Clear steps, careful handling and delivery information. Final policies and destinations will be confirmed for the live shop.</p></div></Reveal><div className="shipping-steps"><Reveal><span>01</span><h3>Preparation</h3><p>Artwork details and dispatch arrangements are confirmed before shipping.</p></Reveal><Reveal delay={.08}><span>02</span><h3>Careful packaging</h3><p>A presentation of the protective packaging approach, to be aligned with the actual fulfilment process.</p></Reveal><Reveal delay={.16}><span>03</span><h3>On its way</h3><p>Delivery method, tracking and timing will be shown here once the shop policy is connected.</p></Reveal></div><p className="section-note">Preview content · no shipping promises, prices or delivery times are being represented as final.</p></section>\n\n        <section className="testimonials-section"><Reveal><div className="section-heading"><div><span className="eyebrow">Words from collectors</span><h2>They <em>Loved It!</em></h2></div><p>A quiet space for verified words from people who have welcomed a painting into their lives.</p></div></Reveal><div className="testimonial-grid"><Reveal className="testimonial-card"><span className="quote-mark">“</span><blockquote>The artwork changed the feeling of the room. I find something new in it every day.</blockquote><small>Example layout · collector testimonial</small></Reveal><Reveal className="testimonial-card" delay={.1}><span className="quote-mark">“</span><blockquote>A thoughtful experience, from discovering the painting to receiving it.</blockquote><small>Example layout · collector testimonial</small></Reveal></div></section>\n\n        <section className="thoughts-section"><Reveal><div className="section-heading"><div><span className="eyebrow">A space for conversation</span><h2>Your <em>Thoughts!</em></h2></div><p>Public comments and reflections can live here, with the artwork at the centre of the conversation.</p></div></Reveal><div className="thoughts-panel"><div><span className="thoughts-dot"/><strong>Join the conversation</strong><p>Comments area preview. In production this section can be connected to the existing read-only Nostr comments, with author identity and event verification.</p></div><button className="text-action" onClick={()=>setToast("Comments are a visual preview only")}>See how it could work <ArrowUpRight size={15}/></button></div></section>\n\n        <section className="manifesto"><ScrollTitle><span className="eyebrow">A thought from the studio</span><blockquote>“A painting does not finish a room.<br/>It begins a conversation with it.”</blockquote></ScrollTitle><span className="manifesto-rule"/><small>ISOLABELLART · STUDIO NOTES</small></section>
         <Reveal className="contact-band"><div><span className="eyebrow">A conversation begins here</span><h2>Something on your mind?</h2></div><button className="button-light" onClick={() => navigate("commissions")}>Get in touch <ArrowUpRight size={16}/></button></Reveal>
       </motion.main>}
 
