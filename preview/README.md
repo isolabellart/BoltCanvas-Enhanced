@@ -17,3 +17,14 @@ This directory contains an isolated, static visual prototype for reviewing the I
 - This preview does not alter the production application.
 
 The prototype is served as a GitHub Pages artifact by the dedicated workflow. It is not deployed to the production server.
+
+## First-time GitHub Pages setup
+
+The repository currently has no Pages site. The workflow cannot create one because the connected GitHub integration does not have repository-administration permission.
+
+A repository administrator must enable it once:
+1. Open **Settings → Pages** in this repository.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. Return to **Actions → Storefront visual preview** and rerun the latest failed run.
+
+After that, pushes to this preview branch update the Pages preview automatically. This setup does not deploy the production shop.
