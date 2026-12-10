@@ -53,6 +53,8 @@ function ArtworkCard({ work, onOpen, index = 0 }) {
 
 export default function App() {
   const reduce = useReducedMotion();
+  const [lang, setLang] = useState(() => { try { return localStorage.getItem("isolabellart-preview-language") || "en"; } catch { return "en"; } });
+  const tx = (en, it) => lang === "en" ? en : it;
   const [page, setPage] = useState("home");
   const [selected, setSelected] = useState(null);
   const [filter, setFilter] = useState("all");
@@ -67,6 +69,7 @@ export default function App() {
   const heroScale = useTransform(scrollYProgress, [0, .35], [1, reduce ? 1 : 1.08]);
 
   useEffect(() => { window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); setMenuOpen(false); }, [page, selected, reduce]);
+  useEffect(() => { try { localStorage.setItem("isolabellart-preview-language", lang); } catch {} }, [lang]);
   useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(""), 2300); return () => window.clearTimeout(timer); }, [toast]);
   useEffect(() => { if (!lightbox) return; const onKey = (event) => { if (event.key === "Escape") setLightbox(false); }; window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, [lightbox]);
 
@@ -75,21 +78,22 @@ export default function App() {
   const addToCart = (work) => {
     setCart((items) => items.some((item) => item.id === work.id) ? items : [...items, work]);
     setCartAttention(true);
-    setToast("Added to the demonstration cart");
+    setToast(tx("Added to the demonstration cart", "Aggiunto al carrello dimostrativo"));
   };
   const visibleWorks = works.filter((work) => filter === "all" || (filter === "available" ? work.status === "available" : work.status === "sold"));
 
   return <div className="site-shell">
-    <div className="preview-strip"><span>Interactive design preview</span><i>·</i> Demonstration images and catalogue data <i>·</i> No live checkout</div>
+    <div className="preview-strip"><span>{tx("Interactive design preview","Anteprima interattiva")}</span><i>·</i> {tx("Demonstration images and catalogue data","Immagini e catalogo dimostrativi")} <i>·</i> {tx("No live checkout","Nessun acquisto reale")}</div>
     <motion.div className="scroll-progress" style={{ scaleX: scrollYProgress }} />
     <header className="header">
-      <a className="brand" href="#top" onClick={(e) => { e.preventDefault(); navigate("home"); }}><span className="brand-mark">I</span><span>isolabellart<small>Original art · Bitcoin</small></span></a>
-      <nav className={menuOpen ? "nav open" : "nav"} aria-label="Main navigation">
-        {["home", "gallery", "about", "commissions"].map((item) => <button key={item} className={page === item ? "nav-active" : ""} onClick={() => navigate(item)}>{item === "home" ? "Home" : item === "gallery" ? "Paintings" : item}</button>)}
+      <a className="brand" href="#top" onClick={(e) => { e.preventDefault(); navigate("home"); }}><img className="brand-logo" src="/BoltCanvas-Enhanced/assets/isolabellart-logo.webp" alt="Isolabellart"/><span className="brand-caption">Original art · Bitcoin</span></a>
+      <nav className={menuOpen ? "nav open" : "nav"} aria-label={tx("Main navigation","Navigazione principale")}>
+        {["home", "gallery", "about", "commissions"].map((item) => <button key={item} className={page === item ? "nav-active" : ""} onClick={() => navigate(item)}>{item === "home" ? tx("Home","Home") : item === "gallery" ? tx("Paintings","Dipinti") : item === "about" ? tx("About","L’artista") : tx("Commissions","Commissioni")}</button>)}
       </nav>
       <div className="header-actions">
-        <button className={`cart-button${cartAttention ? " cart-attention" : ""}`} onClick={() => { setCartAttention(false); navigate("cart"); }} aria-label={`Open cart, ${cart.length} items`}><ShoppingBag size={18}/><span>{cart.length}</span></button>
-        <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close menu" : "Open menu"}>{menuOpen ? <X/> : <Menu/>}</button>
+        <div className="language-switch" aria-label={tx("Choose language","Scegli la lingua")}><button className={lang==="en"?"active":""} onClick={()=>setLang("en")}>EN</button><span>|</span><button className={lang==="it"?"active":""} onClick={()=>setLang("it")}>IT</button></div>
+        <button className={`cart-button${cartAttention ? " cart-attention" : ""}`} onClick={() => { setCartAttention(false); navigate("cart"); }} aria-label={tx(`Open cart, ${cart.length} items`,`Apri carrello, ${cart.length} articoli`)}><ShoppingBag size={18}/><span>{cart.length}</span></button>
+        <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? tx("Close menu","Chiudi menu") : tx("Open menu","Apri menu")}>{menuOpen ? <X/> : <Menu/>}</button>
       </div>
     </header>
 
@@ -97,20 +101,28 @@ export default function App() {
       {page === "home" && <motion.main key="home" className="container page" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:.35}}>
         <section className="hero">
           <div className="hero-copy">
-            <Reveal><span className="eyebrow">A quieter kind of collecting</span></Reveal>
+            <Reveal><span className="eyebrow">{tx("A quieter kind of collecting","Un modo più intimo di collezionare")}</span></Reveal>
             <ScrollTitle className="hero-title-scroll"><h1>Art that holds<br/><em>the light.</em></h1></ScrollTitle>
-            <Reveal delay={.16}><p>Original paintings, made slowly and offered directly. Each work is a one-of-one piece, shared from the studio to wherever you call home.</p></Reveal>
-            <Reveal delay={.24}><div className="hero-actions"><button className="button-dark" onClick={() => navigate("gallery")}>Explore paintings <ArrowUpRight size={16}/></button><button className="text-action" onClick={() => navigate("about")}>A note from the artist <ArrowRight size={15}/></button></div></Reveal>
+            <Reveal delay={.16}><p>{tx("Original paintings, made slowly and offered directly. Each work is a one-of-one piece, shared from the studio to wherever you call home.","Dipinti originali, realizzati con lentezza e proposti direttamente. Ogni opera è un pezzo unico, dallo studio fino a casa tua.")}</p></Reveal>
+            <Reveal delay={.24}><div className="hero-actions"><button className="button-dark" onClick={() => navigate("gallery")}>{tx("Explore paintings","Esplora i dipinti")} <ArrowUpRight size={16}/></button><button className="text-action" onClick={() => navigate("about")}>{tx("A note from the artist","Una nota dell’artista")} <ArrowRight size={15}/></button></div></Reveal>
           </div>
-          <div className="hero-feature">
-            <Reveal className="selected-image"><img src={works[0].image} alt="Demonstration artwork photograph" fetchPriority="high"/><span className="image-index">SELECTED · 01</span></Reveal>
-            <Reveal className="selected-copy" delay={.12}><span className="eyebrow">Selected <em>artwork</em> <b className="demo-pill">Demo content</b></span><h3>Where the day ends</h3><p>{works[0].note}</p><div className="selected-price">2,400,000 <small>sats · sample price</small></div><button className="text-action" onClick={() => openWork(works[0])}>Discover this work <ArrowUpRight size={16}/></button></Reveal>
-          </div>
+          <motion.div className="hero-art" style={{ y: heroY, scale: heroScale }}>
+            <img src="/BoltCanvas-Enhanced/assets/studio-atelier.webp" alt={tx("The artist in his atelier","L’artista nel suo atelier")} fetchPriority="high"/>
+            <div className="hero-art-caption"><span>{tx("In the atelier · Genoa","Nell’atelier · Genova")}</span><span>ISOLABELLART</span></div>
+          </motion.div>
           <div className="hero-index">GENOA · INDEPENDENT ARTIST</div>
         </section>
 
+        <section className="selected-section">
+          <div className="section-heading"><ScrollTitle><div><span className="eyebrow">{tx("One work, chosen with care","Un’opera, scelta con cura")}</span><h2>Selected <em>artwork</em></h2></div></ScrollTitle><p>{tx("A closer look at a single piece before entering the collection.","Uno sguardo più vicino a un’opera, prima di entrare nella collezione.")}</p></div>
+          <div className="selected-work">
+            <Reveal className="selected-image"><img src={works[0].image} alt="Demonstration artwork photograph" loading="lazy"/><span className="image-index">SELECTED · 01</span></Reveal>
+            <Reveal className="selected-copy" delay={.12}><span className="eyebrow">{tx("From the collection","Dalla collezione")} <b className="demo-pill">{tx("Demo content","Contenuto demo")}</b></span><h3>Where the day ends</h3><p>{works[0].note}</p><div className="selected-price">2,400,000 <small>{tx("sats · sample price","sats · prezzo dimostrativo")}</small></div><button className="text-action" onClick={() => openWork(works[0])}>{tx("Discover this work","Scopri quest’opera")} <ArrowUpRight size={16}/></button></Reveal>
+          </div>
+        </section>
+
         <section className="collection-section">
-          <div className="section-heading"><ScrollTitle><div><span className="eyebrow">The collection</span><h2>Paintings <em>available</em></h2></div></ScrollTitle><button className="text-action" onClick={() => navigate("gallery")}>View all paintings <ArrowRight size={16}/></button></div>
+          <div className="section-heading"><ScrollTitle><div><span className="eyebrow">{tx("The collection","La collezione")}</span><h2>{tx("Paintings","Dipinti")} <em>{tx("available","disponibili")}</em></h2></div></ScrollTitle><button className="text-action" onClick={() => navigate("gallery")}>{tx("View all paintings","Vedi tutti i dipinti")} <ArrowRight size={16}/></button></div>
           <div className="art-grid">{works.filter(w => w.status === "available").slice(0,3).map((work,i) => <ArtworkCard key={work.id} work={work} index={i} onOpen={openWork}/>)}</div>
         </section>
 
@@ -157,7 +169,7 @@ export default function App() {
       </motion.main>}
     </AnimatePresence>
 
-    <footer className="footer"><div className="footer-top"><a className="footer-brand" onClick={()=>navigate("home")}>isolabellart</a><span>Original art · Bitcoin</span><button onClick={()=>navigate("gallery")}>Explore the collection <ArrowUpRight size={15}/></button></div><div className="footer-bottom"><span>© {new Date().getFullYear()} IsolabellArt</span><span>Independent art, directly from the artist.</span><span>Interactive preview · not the live shop</span></div></footer>
+    <footer className="footer"><div className="footer-top"><a className="footer-brand" onClick={()=>navigate("home")}>isolabellart</a><span>Original art · Bitcoin</span><button onClick={()=>navigate("gallery")}>{tx("Explore the collection","Esplora la collezione")} <ArrowUpRight size={15}/></button><a className="footer-admin" href="https://shop.isolabellart.it.com/admin" target="_blank" rel="noreferrer">⌑ {tx("Admin access","Accesso Admin")}</a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} IsolabellArt</span><span>{tx("Independent art, directly from the artist.","Arte indipendente, direttamente dall’artista.")}</span><span>{tx("Interactive preview · not the live shop","Anteprima interattiva · non è il negozio live")}</span></div></footer>
     <AnimatePresence>{lightbox && selected && <motion.div className="lightbox" role="dialog" aria-modal="true" aria-label={`Zoomed view of ${selected.title}`} initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setLightbox(false)}><button className="lightbox-close" onClick={()=>setLightbox(false)} aria-label="Close image"><X/></button><div className="lightbox-toolbar" onClick={e=>e.stopPropagation()}><button onClick={()=>setZoom(z=>Math.max(1,z-.25))} aria-label="Zoom out" disabled={zoom<=1}><ZoomOut/></button><span>{Math.round(zoom*100)}%</span><button onClick={()=>setZoom(z=>Math.min(3,z+.25))} aria-label="Zoom in" disabled={zoom>=3}><ZoomIn/></button><button onClick={()=>setZoom(1)} aria-label="Reset zoom"><RotateCcw/></button></div><div className="lightbox-stage" onClick={e=>e.stopPropagation()} onWheel={e=>{e.preventDefault();setZoom(z=>Math.max(1,Math.min(3,z+(e.deltaY<0?.15:-.15))));}}><img src={selected.image} alt={`Enlarged ${selected.title}`} style={{transform:`scale(${zoom})`}} draggable="false"/></div><p>Use + / − or the mouse wheel to inspect the image · Esc to close</p></motion.div>}</AnimatePresence>
     <AnimatePresence>{toast && <motion.div className="toast" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,y:8}}>{toast}</motion.div>}</AnimatePresence>
   </div>;
