@@ -537,3 +537,39 @@
 .nostr-login-pill{height:48px;min-height:48px;border-radius:999px;padding:0 14px}
 @media(max-width:850px){.nostr-login-pill{height:48px;min-height:48px;padding:0 13px;font-size:11px}}
 @media(max-width:620px){.nostr-login-pill{height:48px;min-height:48px;padding:0 11px;font-size:10px}.search-panel{padding:17px 6vw 20px}.search-suggestions>button{padding:12px}.search-suggestions>button span{font-size:17px}}
+
+
+/* Mobile masthead: brand left, account/cart/menu right; navigation controls inside drawer */
+.mobile-menu-controls{display:none}
+@media(max-width:620px){
+ .header{position:sticky;top:0;height:76px!important;min-height:76px!important;padding:6px 12px!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;align-content:normal!important;gap:8px!important}
+ .header>.brand{order:0!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:48%;margin:0!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important}
+ .header>.brand .brand-logo{width:clamp(105px,34vw,142px)!important;max-width:100%!important;max-height:38px!important;height:auto!important;object-fit:contain!important;object-position:left center!important}
+ .header>.brand .brand-caption{width:100%!important;max-width:100%!important;font-size:9px!important;line-height:1.25!important;letter-spacing:.12em!important;text-align:left!important;white-space:nowrap!important}
+ .header>.nav{display:none!important;position:absolute!important;top:100%!important;left:0!important;right:0!important;width:100%!important;max-height:calc(100dvh - 76px)!important;overflow-y:auto!important;z-index:55!important;background:var(--paper)!important;padding:14px 22px 22px!important;border-bottom:1px solid var(--line)!important;flex-direction:column!important;align-items:stretch!important;gap:3px!important}
+ .header>.nav.open{display:flex!important}
+ .header>.nav>button{text-align:left!important;padding:12px 0!important;font-size:11px!important}
+ .header>.nav>button.nav-active:after{margin:6px 0 0!important}
+ .mobile-menu-controls{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:12px!important;margin-top:14px!important;padding-top:16px!important;border-top:1px solid var(--line)!important}
+ .mobile-menu-controls .language-switch{width:82px!important;min-width:82px!important;height:40px!important;min-height:40px!important;padding:2px!important;gap:2px!important}
+ .mobile-menu-controls .language-switch button{height:34px!important;min-height:34px!important;flex:1!important;font-size:11px!important}
+ .mobile-menu-controls .theme-switch{display:flex!important;width:124px!important;min-width:124px!important;height:40px!important;min-height:40px!important;padding:2px!important;gap:2px!important}
+ .mobile-menu-controls .theme-switch button{height:34px!important;min-height:34px!important;min-width:0!important;flex:1!important;padding:0 7px!important;font-size:11px!important}
+ .header-actions{order:1!important;display:flex!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;margin:0!important;align-items:center!important;justify-content:flex-end!important;gap:7px!important}
+ .header-actions>.language-switch,.header-actions>.theme-switch{display:none!important}
+ .header-actions>.nostr-login-pill{display:inline-flex!important;box-sizing:border-box!important;flex:0 0 auto!important;width:auto!important;height:42px!important;min-height:42px!important;max-height:42px!important;padding:0 9px!important;gap:5px!important;font-size:9px!important;line-height:1!important;white-space:nowrap!important;align-self:center!important}
+ .header-actions>.nostr-login-pill svg{width:13px!important;height:13px!important;flex:0 0 13px!important}
+ .header-actions>.cart-button,.header-actions>.menu-button{box-sizing:border-box!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;max-width:38px!important;max-height:38px!important;flex:0 0 38px!important;padding:0!important;border:1px solid var(--line)!important;border-radius:50%!important;background:transparent!important;align-self:center!important}
+ .header-actions>.cart-button svg,.header-actions>.menu-button svg{width:19px!important;height:19px!important}
+ .header-actions>.menu-button{display:flex!important}
+ .site-shell[data-theme="dark"] .header>.nav{background:#171918!important}
+}
+@media(max-width:360px){
+ .header{padding-left:9px!important;padding-right:9px!important;gap:5px!important}
+ .header>.brand{max-width:43%}
+ .header>.brand .brand-logo{width:clamp(94px,31vw,112px)!important}
+ .header>.brand .brand-caption{font-size:8px!important;letter-spacing:.09em!important}
+ .header-actions{gap:5px!important}
+ .header-actions>.nostr-login-pill{padding:0 7px!important;font-size:8px!important}
+ .header-actions>.cart-button,.header-actions>.menu-button{width:35px!important;height:35px!important;min-width:35px!important;min-height:35px!important;max-width:35px!important;max-height:35px!important;flex-basis:35px!important}
+}
