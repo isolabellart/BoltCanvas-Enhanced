@@ -28,6 +28,13 @@ jobs:
       - name: Checkout preview branch
         uses: actions/checkout@v4
 
+      - name: Validate standalone preview
+        shell: bash
+        run: |
+          test -s preview/index.html
+          awk '/<script>/{inside=1; next} /<\\/script>/{inside=0} inside' preview/index.html > "$RUNNER_TEMP/storefront-preview.js"
+          node --check "$RUNNER_TEMP/storefront-preview.js"
+
       - name: Enable and configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
