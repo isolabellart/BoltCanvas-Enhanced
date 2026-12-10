@@ -334,3 +334,46 @@
 .selected-art-facts .art-badge{position:static;display:inline-flex;align-self:flex-start}
 
 /* latest requested preview pass — selected artwork badge alignment */
+
+
+/* Buy action, movable image zoom and enlarged centered masthead — preview */
+.header{min-height:116px;height:auto;padding-left:max(4vw,24px);padding-right:max(4vw,24px)}
+.brand{width:310px;flex:0 1 310px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center}
+.brand-logo{width:310px;max-width:100%;max-height:72px;height:auto;object-fit:contain;object-position:center}
+.brand-caption{width:100%;font-size:14px;line-height:1.35;letter-spacing:.2em;text-align:center;margin:0;color:var(--stone)}
+.header-actions{gap:15px;align-items:center}
+.nostr-account-preview{border-radius:50%!important;aspect-ratio:1/1;overflow:hidden;flex:0 0 42px}
+.cart-button{margin-left:2px}
+@media(max-width:1050px){
+ .header{padding-left:3vw;padding-right:3vw}
+ .brand{width:230px;flex-basis:230px}
+ .brand-logo{width:230px;max-height:60px}
+ .brand-caption{font-size:12px}
+ .header-actions{gap:9px}
+}
+@media(max-width:850px){
+ .header{min-height:98px;padding-left:14px;padding-right:14px}
+ .brand{width:190px;flex-basis:190px;gap:4px}
+ .brand-logo{width:190px;max-height:48px}
+ .brand-caption{font-size:10px;letter-spacing:.16em}
+ .header-actions{gap:6px}
+}
+@media(max-width:620px){
+ .header{min-height:78px;height:auto;padding:5px 8px;gap:4px}
+ .brand{width:112px;flex:0 0 112px;gap:3px;align-items:center}
+ .brand-logo{width:112px;max-height:38px;object-position:center}
+ .brand-caption{width:112px;font-size:7.5px;line-height:1.3;letter-spacing:.105em;white-space:nowrap;text-align:center}
+ .header-actions{gap:3px;flex:0 0 auto}
+ .language-switch{width:44px;min-width:44px;height:32px;min-height:32px;padding:2px;gap:0}
+ .language-switch button{height:26px;min-height:26px;padding:0 2px;font-size:8px}
+ .theme-switch{width:54px;height:32px;min-height:32px;padding:2px;gap:0}
+ .theme-switch button{height:26px;min-width:0;flex:1;padding:0 2px;font-size:8px}
+ .nostr-account-preview{width:28px;height:28px;min-width:28px;flex:0 0 28px;border-radius:50%!important}
+ .cart-button,.menu-button{width:22px;min-width:22px;flex:0 0 22px;height:32px;min-height:32px;padding:0;gap:2px}
+ .cart-button span{font-size:9px}
+}
+.lightbox-stage{overflow:hidden!important;cursor:grab;touch-action:none;user-select:none}
+.lightbox-stage:active{cursor:grabbing}
+.lightbox-stage img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;user-select:none;pointer-events:none;will-change:transform}
+.lightbox-toolbar button{touch-action:manipulation}
+.full-button:disabled{opacity:.42;cursor:not-allowed;transform:none}
