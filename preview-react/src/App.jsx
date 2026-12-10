@@ -77,6 +77,8 @@ export default function App() {
   const [cartAttention, setCartAttention] = useState(false);
   const [cartPulse, setCartPulse] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [toast, setToast] = useState("");
   const [lightbox, setLightbox] = useState(false);
   const [zoom, setZoom] = useState(1);
@@ -110,6 +112,7 @@ export default function App() {
   useEffect(() => { try { localStorage.setItem("isolabellart-preview-theme", theme); } catch {} }, [theme]);
   useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(""), 2300); return () => window.clearTimeout(timer); }, [toast]);
   useEffect(() => { if (!lightbox) return; const onKey = (event) => { if (event.key === "Escape") setLightbox(false); }; window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, [lightbox]);
+  useEffect(() => { const onKey = (event) => { if (event.key === "Escape") { setSearchOpen(false); setSearchQuery(""); } }; window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, []);
 
   const navigate = (next) => {
     setMenuOpen(false);
@@ -189,6 +192,7 @@ export default function App() {
     if (value === 1) setPan({ x: 0, y: 0 });
   };
   const visibleWorks = works.filter((work) => filter === "all" ? true : work.demoStatus === filter);
+  const searchResults = searchQuery.trim() ? works.filter((work) => work.title.toLocaleLowerCase(lang === "it" ? "it-IT" : "en-US").includes(searchQuery.trim().toLocaleLowerCase(lang === "it" ? "it-IT" : "en-US"))).slice(0, 5) : [];
 
   return <div className="site-shell" data-theme={theme} onClickCapture={handleHapticCapture}>
     <div className="preview-strip"><span>{tx("Interactive design preview","Anteprima interattiva")}</span><i>·</i> {tx("Original artwork · preview","Opere originali · anteprima")} <i>·</i> {tx("No live checkout","Nessun acquisto reale")}</div>
@@ -196,7 +200,7 @@ export default function App() {
     <header className="header">
       <a className="brand" href="#top" onClick={(e) => { e.preventDefault(); navigate("home"); }}><img className="brand-logo" src="/BoltCanvas-Enhanced/assets/isolabellart-logo-cropped.webp" alt="Isolabellart"/><span className="brand-caption">Original oil paintings</span></a>
       <nav className={menuOpen ? "nav open" : "nav"} aria-label={tx("Main navigation","Navigazione principale")}>
-        {["home", "gallery", "about", "commissions", "testimonials", "thoughts"].map((item) => <button key={item} className={`${activeNav === item ? "nav-active" : ""} ${item === "testimonials" || item === "thoughts" ? "nav-mobile-section-link" : ""}`} onClick={() => navigate(item)}>{item === "home" ? tx("Home","Home") : item === "gallery" ? tx("Paintings","Dipinti") : item === "about" ? tx("About","L’artista") : item === "commissions" ? tx("Commissions","Commissioni") : item === "testimonials" ? tx("They loved it!","A loro è piaciuto!") : tx("Your thoughts!","I vostri pensieri!")}</button>)}
+        {["home", "gallery", "about", "commissions", "search", "testimonials", "thoughts"].map((item) => <button key={item} className={`${activeNav === item || (item === "search" && searchOpen) ? "nav-active" : ""} ${item === "testimonials" || item === "thoughts" ? "nav-mobile-section-link" : ""}`} onClick={() => item === "search" ? (setSearchOpen((open) => !open), setMenuOpen(false)) : navigate(item)}>{item === "home" ? tx("Home","Home") : item === "gallery" ? tx("Paintings","Dipinti") : item === "about" ? tx("About","L’artista") : item === "commissions" ? tx("Commissions","Commissioni") : item === "search" ? tx("Search","Ricerca") : item === "testimonials" ? tx("They loved it!","A loro è piaciuto!") : tx("Your thoughts!","I vostri pensieri!")}</button>)}
       </nav>
       <div className="header-actions">
         <div className="language-switch" role="group" aria-label={tx("Choose language","Scegli la lingua")}><button className={lang==="en"?"active":""} onClick={()=>setLang("en")} aria-pressed={lang==="en"}>EN</button><button className={lang==="it"?"active":""} onClick={()=>setLang("it")} aria-pressed={lang==="it"}>IT</button></div>
@@ -206,6 +210,16 @@ export default function App() {
         <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? tx("Close menu","Chiudi menu") : tx("Open menu","Apri menu")}>{menuOpen ? <X/> : <Menu/>}</button>
       </div>
     </header>
+
+    {searchOpen && <section className="search-panel" role="search" aria-label={tx("Search paintings","Cerca i dipinti")}>
+      <div className="search-panel-inner">
+        <label htmlFor="artwork-search">{tx("Search the collection","Cerca nella collezione")}</label>
+        <div className="search-input-wrap"><input id="artwork-search" type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder={tx("Type an artwork name…","Scrivi il nome di un dipinto…")} autoComplete="off" autoFocus/><button type="button" onClick={() => { setSearchOpen(false); setSearchQuery(""); }} aria-label={tx("Close search","Chiudi ricerca")}><X size={18}/></button></div>
+        {searchQuery.trim() && <div className="search-suggestions" role="listbox" aria-label={tx("Suggested artworks","Dipinti suggeriti")}>
+          {searchResults.length ? searchResults.map((work) => <button type="button" role="option" aria-selected="false" key={work.id} onClick={() => { setSearchOpen(false); setSearchQuery(""); openWork(work); }}><span>{work.title}</span><small>{tx("View artwork","Apri dipinto")}</small></button>) : <p>{tx("No matching paintings. Try another word.","Nessun dipinto trovato. Prova un’altra parola.")}</p>}
+        </div>}
+      </div>
+    </section>}
 
     <AnimatePresence mode="wait">
       {page === "home" && <motion.main key="home" className="container page" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:.35}}>
@@ -220,11 +234,10 @@ export default function App() {
             <img src="/BoltCanvas-Enhanced/assets/studio-atelier.webp" alt={tx("The artist in his atelier","L’artista nel suo atelier")} fetchPriority="high"/>
             <div className="hero-art-caption"><span>{tx("In the atelier · Genoa","Nell’atelier · Genova")}</span><span>ISOLABELLART</span></div>
           </motion.div>
-          <div className="hero-index">GENOA · INDEPENDENT ARTIST</div>
         </section>
 
         <section className="selected-section">
-          <div className="section-heading"><ScrollTitle><div><span className="eyebrow">{tx("One work, chosen with care","Un’opera, scelta con cura")}</span><h2>Selected <em>artwork</em></h2></div></ScrollTitle><p>{tx("A closer look at a single piece before entering the collection.","Uno sguardo più vicino a un’opera, prima di entrare nella collezione.")}</p></div>
+          <div className="section-heading"><ScrollTitle><div><span className="eyebrow">{tx("One work, chosen with care","Un’opera, scelta con cura")}</span><h2>{lang === "it" ? <>Opere <em>selezionate</em></> : <>Selected <em>artwork</em></>}</h2></div></ScrollTitle><p>{tx("A closer look at a single piece before entering the collection.","Uno sguardo più vicino a un’opera, prima di entrare nella collezione.")}</p></div>
           <div className="selected-work">
             <Reveal className="selected-image"><button className="selected-image-trigger" onClick={() => openWork(works[0])} aria-label={tx("Open selected artwork details","Apri la scheda dell’opera selezionata")}><img src={works[0].image} alt={works[0].title} loading="lazy"/></button></Reveal>
             <Reveal className="selected-copy" delay={.12}><span className="eyebrow">{tx("From the collection","Dalla collezione")}</span><button className="selected-title-link" onClick={() => openWork(works[0])}><h3>{works[0].title}</h3></button><p>{tx("An original work from the artist’s collection.","Un’opera originale dalla collezione dell’artista.")}</p><div className="selected-art-facts"><span className="art-badge production-status available">{tx("Available","Disponibile")}</span><span>{tx("Oil on board · September 4, 2025","Olio su tavola · 4 settembre 2025")}</span><span>50 × 20 cm</span><strong>1,250,000 sats <small>DEMO</small></strong></div><button data-haptic="strong" className="button-dark" onClick={() => addToCart(works[0])}>{tx("Make it yours!","Fallo tuo!")} <ShoppingBag size={16}/></button></Reveal>
@@ -232,7 +245,7 @@ export default function App() {
         </section>
 
         <section className="collection-section" id="paintings">
-          <div className="section-heading"><ScrollTitle><div><span className="eyebrow">{tx("The collection","La collezione")}</span><h2>Paintings</h2></div></ScrollTitle></div>
+          <div className="section-heading"><ScrollTitle><div><span className="eyebrow">{tx("The collection","La collezione")}</span><h2>{tx("Paintings","Dipinti")}</h2></div></ScrollTitle></div>
           <p className="demo-price-note">{tx("All prices and category labels are illustrative preview data, not real offers.","Tutti i prezzi e le categorie sono dati dimostrativi, non offerte reali.")}</p>
           <div className="filter-row" role="group" aria-label={tx("Filter paintings","Filtra i dipinti")}>
             {[
