@@ -36,4 +36,138 @@ describe("db: settings", () => {
     Settings.setAll({ storeName: "Updated Store" });
     expect(Settings.getAll().nostrTestimonials).toBe(identifiers);
   });
+  it("persists additional NIP-05 identities without changing the primary identity", async () => {
+    const { Settings } = await freshDb();
+    const primary = {
+      nostrNpub: "npub-primary",
+      nostrNip05: "isolabellart@isolabellart.it.com"
+    };
+    const identities = [
+      { name: "beaunique", npub: "b".repeat(64) },
+      { name: "postilla", npub: "c".repeat(64) }
+    ];
+
+    Settings.setAll(primary);
+    Settings.setAll({ nostrAdditionalNip05Identities: identities });
+
+    expect(Settings.getAll().nostrNpub).toBe(primary.nostrNpub);
+    expect(Settings.getAll().nostrNip05).toBe(primary.nostrNip05);
+    expect(Settings.getAll().nostrAdditionalNip05Identities).toEqual(identities);
+
+    Settings.setAll({ storeName: "Updated Store" });
+    expect(Settings.getAll().nostrAdditionalNip05Identities).toEqual(identities);
+  });
+
+  it("rejects malformed additional NIP-05 identities without partially saving settings", async () => {
+    const { Settings } = await freshDb();
+    Settings.setAll({ storeName: "Before", nostrNip05: "isolabellart" });
+
+    const invalidInputs = [
+      "not-json",
+      "{}",
+      null,
+      Array.from({ length: 26 }, (_, i) => ({
+        name: `alias${i}`,
+        npub: "a".repeat(64)
+      })),
+      [{ name: "bad username", npub: "a".repeat(64) }],
+      [{ name: "missing-key", npub: "" }],
+      [{ name: "bad-key", npub: "npub-not-valid" }],
+      [{ name: "isolabellart", npub: "a".repeat(64) }],
+      [
+        { name: "same", npub: "a".repeat(64) },
+        { name: "SAME", npub: "b".repeat(64) }
+      ]
+    ];
+
+    for (const identities of invalidInputs) {
+      expect(() => Settings.setAll({
+        storeName: "Must Not Be Saved",
+        nostrAdditionalNip05Identities: identities
+      })).toThrowError();
+      expect(Settings.getAll().storeName).toBe("Before");
+      expect(Settings.getAll().nostrAdditionalNip05Identities).toEqual([]);
+    }
+  });
+
+  it("validates aliases against the already stored primary identity", async () => {
+    const { Settings } = await freshDb();
+    Settings.setAll({ nostrNip05: "isolabellart" });
+
+    expect(() => Settings.setAll({
+      nostrAdditionalNip05Identities: [
+        { name: "isolabellart", npub: "a".repeat(64) }
+      ]
+    })).toThrowError(/Duplicate NIP-05 username/i);
+  });
+
+  it("accepts a valid npub and stores normalized alias data", async () => {
+    const { Settings } = await freshDb();
+    const validNpub = "npub1ty8ptvutuptqxzws9nua6gpukttpmpe89hts3teatgg9ymefl6uspn6fgn";
+
+    Settings.setAll({
+      nostrAdditionalNip05Identities: [
+        { name: " BeaUnique ", npub: validNpub }
+      ]
+    });
+
+    expect(Settings.getAll().nostrAdditionalNip05Identities).toEqual([
+      { name: "beaunique", npub: validNpub }
+    ]);
+  });
+
+
+
+  it("rejects duplicate public keys between additional identities", async () => {
+    const { Settings } = await freshDb();
+    const duplicatedKey = "d".repeat(64);
+
+    expect(() => Settings.setAll({
+      nostrAdditionalNip05Identities: [
+        { name: "artistone", npub: duplicatedKey },
+        { name: "artisttwo", npub: duplicatedKey }
+      ]
+    })).toThrowError(/Duplicate NIP-05 public key/i);
+  });
+
+  it("rejects an alias using the primary public key in hex form", async () => {
+    const { Settings } = await freshDb();
+    const { nip19 } = await import("nostr-tools");
+    const primaryNpub = "npub1ty8ptvutuptqxzws9nua6gpukttpmpe89hts3teatgg9ymefl6uspn6fgn";
+    const primaryHex = String(nip19.decode(primaryNpub).data);
+
+    Settings.setAll({
+      nostrNpub: primaryNpub,
+      nostrNip05: "primary"
+    });
+
+    expect(() => Settings.setAll({
+      nostrAdditionalNip05Identities: [
+        { name: "aliasname", npub: primaryHex }
+      ]
+    })).toThrowError(/Duplicate NIP-05 public key/i);
+  });
+
+  it("revalidates stored aliases when the primary public key changes", async () => {
+    const { Settings } = await freshDb();
+    const aliasKey = "e".repeat(64);
+
+    Settings.setAll({
+      storeName: "Before",
+      nostrNpub: "npub-primary",
+      nostrNip05: "primary"
+    });
+
+    const aliases = [{ name: "beaunique", npub: aliasKey }];
+    Settings.setAll({ nostrAdditionalNip05Identities: aliases });
+
+    expect(() => Settings.setAll({
+      storeName: "Must Not Be Saved",
+      nostrNpub: aliasKey
+    })).toThrowError(/Duplicate NIP-05 public key/i);
+
+    expect(Settings.getAll().storeName).toBe("Before");
+    expect(Settings.getAll().nostrAdditionalNip05Identities).toEqual(aliases);
+  });
+
 });
