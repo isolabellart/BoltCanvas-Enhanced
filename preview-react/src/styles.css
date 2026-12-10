@@ -201,3 +201,42 @@ body{background:#171816;color:#eee8dc}
  .hero-feature .selected-price{margin:15px 0 18px}
  .hero-index{bottom:18px}
 }
+
+
+/* Artist-led hero, genuine signature, language selector and footer admin entry */
+.brand{gap:12px;flex-direction:column;align-items:flex-start;justify-content:center}
+.brand-logo{display:block;width:166px;height:auto;max-height:42px;object-fit:contain;object-position:left center}
+.brand-caption{font:9px 'DM Sans',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#b4aa9b;margin-top:-5px}
+.language-switch{display:flex;align-items:center;gap:7px;margin-right:8px;font-size:10px;letter-spacing:.14em;color:#93897c}
+.language-switch button{border:0;background:transparent;color:#9f978b;padding:6px 1px;font:600 10px 'DM Sans',sans-serif;letter-spacing:.12em;opacity:.58}
+.language-switch button.active{color:#B8734F;opacity:1}
+.hero-art{height:470px;border-radius:2px;box-shadow:0 26px 70px rgba(0,0,0,.28)}
+.hero-art img{object-position:43% 44%;filter:sepia(.08) saturate(.82) contrast(.98)}
+.hero-art:after{border-color:rgba(238,232,220,.2)}
+.hero-art-caption{bottom:25px;left:26px;right:26px;color:#f5f0e6}
+.footer-admin{display:inline-flex;align-items:center;gap:7px;color:#b4aa9b;text-decoration:none;font-size:10px;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid rgba(184,115,79,.55);padding-bottom:6px}
+.footer-admin:hover{color:#B8734F}
+@media(max-width:850px){
+ .brand-logo{width:150px;max-height:38px}
+ .header-actions{gap:8px;align-items:center}
+ .language-switch{margin-right:2px}
+ .hero{grid-template-columns:1fr;gap:26px;min-height:0;padding:52px 0 65px}
+ .hero-copy{padding:0;max-width:720px}
+ .hero-art{grid-row:2;height:clamp(340px,58vw,480px)}
+ .hero-index{bottom:20px}
+}
+@media(max-width:620px){
+ .header{padding:0 15px}
+ .brand-logo{width:124px;max-height:32px}
+ .brand-caption{font-size:8px;letter-spacing:.13em}
+ .language-switch{gap:5px;margin:0 2px 0 0}
+ .language-switch button{font-size:9px;padding:5px 0}
+ .header-actions{gap:6px}
+ .cart-button,.menu-button{width:36px;height:36px}
+ .hero{padding:38px 0 62px;gap:20px}
+ .hero h1{font-size:clamp(52px,13vw,70px);line-height:1.02}
+ .hero-art{height:clamp(300px,92vw,420px);grid-row:2}
+ .hero-art img{object-position:42% 42%}
+ .hero-index{bottom:17px}
+ .footer-admin{font-size:10px}
+}
