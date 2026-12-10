@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import {
   AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform
 } from "framer-motion";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Menu, ShoppingBag, X, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Menu, ShoppingBag, UserRound, X, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
 
 const works = [
   { id: 1, shape: "landscape", title: "Where the day ends", price: "2,400,000", status: "available", year: "Demo entry", image: "https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&w=1500&q=85", note: "A study in the quiet shift between light and shadow." },
@@ -93,6 +93,7 @@ export default function App() {
       </nav>
       <div className="header-actions">
         <div className="language-switch" aria-label={tx("Choose language","Scegli la lingua")}><button className={lang==="en"?"active":""} onClick={()=>setLang("en")}>EN</button><span>|</span><button className={lang==="it"?"active":""} onClick={()=>setLang("it")}>IT</button></div>
+        <div className="nostr-account-preview" role="img" aria-label={tx("Nostr account avatar will appear here when connected","Qui apparirà l’avatar Nostr quando sarai collegato")} title={tx("Nostr account · preview placeholder","Account Nostr · segnaposto anteprima")}><UserRound size={18}/><span className="nostr-account-dot"/></div>
         <button className={`cart-button${cartAttention ? " cart-attention" : ""}`} onClick={() => { setCartAttention(false); navigate("cart"); }} aria-label={tx(`Open cart, ${cart.length} items`,`Apri carrello, ${cart.length} articoli`)}><ShoppingBag size={18}/><span>{cart.length}</span></button>
         <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? tx("Close menu","Chiudi menu") : tx("Open menu","Apri menu")}>{menuOpen ? <X/> : <Menu/>}</button>
       </div>
