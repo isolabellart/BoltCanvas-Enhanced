@@ -1,0 +1,41 @@
+name: Storefront visual preview
+
+on:
+  push:
+    branches:
+      - preview/storefront-light-atelier
+    paths:
+      - "preview/**"
+      - ".github/workflows/storefront-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: storefront-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout preview branch
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload static preview
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: preview
+
+      - name: Publish preview
+        id: deployment
+        uses: actions/deploy-pages@v4
