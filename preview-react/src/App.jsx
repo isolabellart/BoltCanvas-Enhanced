@@ -18,8 +18,8 @@ function Reveal({ children, className = "", delay = 0, y = 34 }) {
   const visible = useInView(ref, { once: true, amount: 0.16 });
   const reduce = useReducedMotion();
   return <motion.div ref={ref} className={className}
-    initial={reduce ? false : { opacity: 0, y }}
-    animate={visible || reduce ? { opacity: 1, y: 0 } : { opacity: 0, y }}
+    initial={reduce ? false : { opacity: 1, y }}
+    animate={visible || reduce ? { opacity: 1, y: 0 } : { opacity: 1, y }}
     transition={reduce ? { duration: 0 } : { duration: .8, delay, ease: [0.22, 1, 0.36, 1] }}>
     {children}
   </motion.div>;
