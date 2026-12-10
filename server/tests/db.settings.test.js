@@ -116,4 +116,58 @@ describe("db: settings", () => {
     ]);
   });
 
+
+
+  it("rejects duplicate public keys between additional identities", async () => {
+    const { Settings } = await freshDb();
+    const duplicatedKey = "d".repeat(64);
+
+    expect(() => Settings.setAll({
+      nostrAdditionalNip05Identities: [
+        { name: "artistone", npub: duplicatedKey },
+        { name: "artisttwo", npub: duplicatedKey }
+      ]
+    })).toThrowError(/Duplicate NIP-05 public key/i);
+  });
+
+  it("rejects an alias using the primary public key in hex form", async () => {
+    const { Settings } = await freshDb();
+    const { nip19 } = await import("nostr-tools");
+    const primaryNpub = "npub1ty8ptvutuptqxzws9nua6gpukttpmpe89hts3teatgg9ymefl6uspn6fgn";
+    const primaryHex = String(nip19.decode(primaryNpub).data);
+
+    Settings.setAll({
+      nostrNpub: primaryNpub,
+      nostrNip05: "primary"
+    });
+
+    expect(() => Settings.setAll({
+      nostrAdditionalNip05Identities: [
+        { name: "aliasname", npub: primaryHex }
+      ]
+    })).toThrowError(/Duplicate NIP-05 public key/i);
+  });
+
+  it("revalidates stored aliases when the primary public key changes", async () => {
+    const { Settings } = await freshDb();
+    const aliasKey = "e".repeat(64);
+
+    Settings.setAll({
+      storeName: "Before",
+      nostrNpub: "npub-primary",
+      nostrNip05: "primary"
+    });
+
+    const aliases = [{ name: "beaunique", npub: aliasKey }];
+    Settings.setAll({ nostrAdditionalNip05Identities: aliases });
+
+    expect(() => Settings.setAll({
+      storeName: "Must Not Be Saved",
+      nostrNpub: aliasKey
+    })).toThrowError(/Duplicate NIP-05 public key/i);
+
+    expect(Settings.getAll().storeName).toBe("Before");
+    expect(Settings.getAll().nostrAdditionalNip05Identities).toEqual(aliases);
+  });
+
 });
