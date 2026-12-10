@@ -6,11 +6,11 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Menu, ShoppingBag, User
 
 const works = [
   { id: 1, shape: "panorama", title: "Eternal Moment", image: "/BoltCanvas-Enhanced/assets/eternal-moment.jpeg", demoStatus: "available", techniqueEn: "Oil on board", techniqueIt: "Olio su tavola", completedEn: "September 4, 2025", completedIt: "4 settembre 2025", dimensions: "50 × 20 cm", priceSats: 1250000 },
-  { id: 2, shape: "portrait", title: "Dock at Dusk", image: "/BoltCanvas-Enhanced/assets/dock-at-dusk.jpeg", demoStatus: "sold", techniqueEn: "Original oil painting — unframed", techniqueIt: "Dipinto a olio originale — senza cornice", dimensions: "40 × 60 cm", priceSats: 980000 },
-  { id: 3, shape: "square", title: "Casolari Silenziosi", image: "/BoltCanvas-Enhanced/assets/casolari-silenziosi.jpeg", demoStatus: "archived", techniqueEn: "Original oil painting — unframed", techniqueIt: "Dipinto a olio originale — senza cornice", dimensions: "50 × 50 cm", priceSats: 1450000 },
-  { id: 4, shape: "square", title: "Barche a Riposo", image: "/BoltCanvas-Enhanced/assets/barche-a-riposo.jpeg", demoStatus: "available", techniqueEn: "Original oil painting", techniqueIt: "Dipinto a olio originale", dimensions: "40 × 40 cm", priceSats: 720000 },
-  { id: 5, shape: "portrait", title: "Campagna Toscana", image: "/BoltCanvas-Enhanced/assets/campagna-toscana.jpg", demoStatus: "sold", techniqueEn: "Original oil painting — unframed", techniqueIt: "Dipinto a olio originale — senza cornice", dimensions: "40 × 55 cm", priceSats: 1100000 },
-  { id: 6, shape: "landscape", title: "Campagna Lombarda", image: "/BoltCanvas-Enhanced/assets/campagna-lombarda.jpeg", demoStatus: "archived", techniqueEn: "Original oil painting — unframed", techniqueIt: "Dipinto a olio originale — senza cornice", dimensions: "50 × 40 cm", priceSats: 1300000 }
+  { id: 2, shape: "portrait", title: "Dock at Dusk", image: "/BoltCanvas-Enhanced/assets/dock-at-dusk.jpeg", demoStatus: "sold", techniqueEn: "Technique and date to be confirmed", techniqueIt: "Tecnica e data da confermare", dimensions: null, priceSats: 980000 },
+  { id: 3, shape: "square", title: "Casolari Silenziosi", image: "/BoltCanvas-Enhanced/assets/casolari-silenziosi.jpeg", demoStatus: "archived", techniqueEn: "Technique and date to be confirmed", techniqueIt: "Tecnica e data da confermare", dimensions: null, priceSats: 1450000 },
+  { id: 4, shape: "square", title: "Barche a Riposo", image: "/BoltCanvas-Enhanced/assets/barche-a-riposo.jpeg", demoStatus: "available", techniqueEn: "Technique and date to be confirmed", techniqueIt: "Tecnica e data da confermare", dimensions: null, priceSats: 720000 },
+  { id: 5, shape: "portrait", title: "Campagna Toscana", image: "/BoltCanvas-Enhanced/assets/campagna-toscana.jpg", demoStatus: "sold", techniqueEn: "Technique and date to be confirmed", techniqueIt: "Tecnica e data da confermare", dimensions: null, priceSats: 1100000 },
+  { id: 6, shape: "landscape", title: "Campagna Lombarda", image: "/BoltCanvas-Enhanced/assets/campagna-lombarda.jpeg", demoStatus: "archived", techniqueEn: "Technique and date to be confirmed", techniqueIt: "Tecnica e data da confermare", dimensions: null, priceSats: 1300000 }
 ];
 
 function Reveal({ children, className = "", delay = 0, y = 34 }) {
