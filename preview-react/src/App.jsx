@@ -5,12 +5,12 @@ import {
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Menu, ShoppingBag, UserRound, X, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
 
 const works = [
-  { id: 1, shape: "landscape", title: "Where the day ends", price: "2,400,000", status: "available", year: "Demo entry", image: "https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&w=1500&q=85", note: "A study in the quiet shift between light and shadow." },
-  { id: 2, shape: "portrait", title: "The quiet distance", price: "1,850,000", status: "available", year: "Demo entry", image: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=1200&q=85", note: "A composition held between presence and absence." },
-  { id: 3, shape: "square", title: "A room for silence", price: "2,100,000", status: "available", year: "Demo entry", image: "https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=1200&q=85", note: "Colour, gesture and the memory of a place." },
-  { id: 4, shape: "portrait", title: "The shape of waiting", price: "—", status: "sold", year: "Archive demo", image: "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?auto=format&fit=crop&w=1200&q=85", note: "An archive example. Not an actual catalogue record." },
-  { id: 5, shape: "landscape", title: "After the rain", price: "—", status: "sold", year: "Archive demo", image: "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=1200&q=85", note: "An archive example. Not an actual catalogue record." },
-  { id: 6, shape: "square", title: "Between two shores", price: "1,650,000", status: "available", year: "Demo entry", image: "https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=1200&q=85&sat=-20", note: "A final sample work for the responsive grid." }
+  { id: 1, shape: "panorama", title: "Eternal Moment", image: "/BoltCanvas-Enhanced/assets/eternal-moment.jpeg" },
+  { id: 2, shape: "portrait", title: "Dock at Dusk", image: "/BoltCanvas-Enhanced/assets/dock-at-dusk.jpeg" },
+  { id: 3, shape: "square", title: "Casolari Silenziosi", image: "/BoltCanvas-Enhanced/assets/casolari-silenziosi.jpeg" },
+  { id: 4, shape: "square", title: "Barche a Riposo", image: "/BoltCanvas-Enhanced/assets/barche-a-riposo.jpeg" },
+  { id: 5, shape: "portrait", title: "Campagna Toscana", image: "/BoltCanvas-Enhanced/assets/campagna-toscana.jpg" },
+  { id: 6, shape: "landscape", title: "Campagna Lombarda", image: "/BoltCanvas-Enhanced/assets/campagna-lombarda.jpeg" }
 ];
 
 function Reveal({ children, className = "", delay = 0, y = 34 }) {
@@ -27,11 +27,15 @@ function Reveal({ children, className = "", delay = 0, y = 34 }) {
 
 function ScrollTitle({ children, className = "" }) {
   const reduce = useReducedMotion();
-  return <motion.div className={`scroll-title ${className}`}
-    initial={reduce ? false : { opacity: 0, y: 24, filter: "blur(4px)" }}
-    whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-    viewport={{ once: true, amount: 0.28, margin: "0px 0px -8% 0px" }}
-    transition={reduce ? { duration: 0 } : { duration: .9, ease: [0.22, 1, 0.36, 1] }}>
+  const ref = React.useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, .5, 1], [34, 0, -22]);
+  const opacity = useTransform(scrollYProgress, [0, .2, .8, 1], [.45, 1, 1, .72]);
+  const scale = useTransform(scrollYProgress, [0, .5, 1], [.965, 1, 1.025]);
+  return <motion.div ref={ref} className={`scroll-title ${className}`}
+    style={reduce ? undefined : { y, opacity, scale }}
+    initial={reduce ? false : { opacity: 0 }}
+    transition={reduce ? { duration: 0 } : { duration: .55, ease: [0.22, 1, 0.36, 1] }}>
     {children}
   </motion.div>;
 }
@@ -39,15 +43,18 @@ function ScrollTitle({ children, className = "" }) {
 function ArtworkCard({ work, onOpen, index = 0, lang = "en" }) {
   const label = (en, it) => lang === "en" ? en : it;
   const reduce = useReducedMotion();
-  return <motion.button className={`art-card shape-${work.shape || "portrait"}`} onClick={() => onOpen(work)} initial={reduce ? false : { opacity: 0, y: 28 }}
-    whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .12 }}
-    transition={reduce ? { duration: 0 } : { duration: .65, delay: index * .08 }}
-    whileHover={reduce ? {} : { y: -7 }} aria-label={label(`Open ${work.title}`,`Apri ${work.title}`)}>
-    <span className="art-image-wrap"><img src={work.image} alt="Demonstration artwork photograph" loading="lazy" />
-      <span className={work.status === "sold" ? "art-badge sold" : "art-badge"}>{work.status === "sold" ? label("Sold · demo","Venduto · demo") : label("Preview work","Opera in anteprima")}</span>
+  return <motion.button className={`art-card shape-${work.shape || "portrait"}`} onClick={() => onOpen(work)} initial={reduce ? false : { opacity: 0, y: 22 }}
+    whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .08 }}
+    transition={reduce ? { duration: 0 } : { duration: .65, delay: index * .06 }}
+    whileHover={reduce ? {} : { y: -5 }} aria-label={label(`Open ${work.title}`,`Apri ${work.title}`)}>
+    <span className="art-image-wrap"><img src={work.image} alt={work.title} loading="lazy" />
       <span className="art-open"><ArrowUpRight size={19}/></span>
     </span>
-    <span className="art-meta"><span><strong>{work.title}</strong><small>{work.year}</small></span><em>{work.price === "—" ? label("Archive","Archivio") : work.price + " sats"}</em></span>
+    <span className="art-meta">
+      <strong>{work.title}</strong>
+      <small>{label("Original oil painting","Dipinto a olio originale")}</small>
+      <em>{label("View artwork","Scopri l’opera")} <ArrowUpRight size={13}/></em>
+    </span>
   </motion.button>;
 }
 
@@ -80,10 +87,10 @@ export default function App() {
     setCartAttention(true);
     setToast(tx("Added to the demonstration cart", "Aggiunto al carrello dimostrativo"));
   };
-  const visibleWorks = works.filter((work) => filter === "all" || (filter === "available" ? work.status === "available" : work.status === "sold"));
+  const visibleWorks = works;
 
   return <div className="site-shell">
-    <div className="preview-strip"><span>{tx("Interactive design preview","Anteprima interattiva")}</span><i>·</i> {tx("Demonstration images and catalogue data","Immagini e catalogo dimostrativi")} <i>·</i> {tx("No live checkout","Nessun acquisto reale")}</div>
+    <div className="preview-strip"><span>{tx("Interactive design preview","Anteprima interattiva")}</span><i>·</i> {tx("Original artwork · preview","Opere originali · anteprima")} <i>·</i> {tx("No live checkout","Nessun acquisto reale")}</div>
     <motion.div className="scroll-progress" style={{ scaleX: scrollYProgress }} />
     <header className="header">
       <a className="brand" href="#top" onClick={(e) => { e.preventDefault(); navigate("home"); }}><img className="brand-logo" src="/BoltCanvas-Enhanced/assets/isolabellart-logo.webp" alt="Isolabellart"/><span className="brand-caption">Original oil paintings</span></a>
@@ -117,14 +124,14 @@ export default function App() {
         <section className="selected-section">
           <div className="section-heading"><ScrollTitle><div><span className="eyebrow">{tx("One work, chosen with care","Un’opera, scelta con cura")}</span><h2>{tx("Selected","Opera")} <em>{tx("artwork","selezionata")}</em></h2></div></ScrollTitle><p>{tx("A closer look at a single piece before entering the collection.","Uno sguardo più vicino a un’opera, prima di entrare nella collezione.")}</p></div>
           <div className="selected-work">
-            <Reveal className="selected-image"><img src={works[0].image} alt="Demonstration artwork photograph" loading="lazy"/><span className="image-index">SELECTED · 01</span></Reveal>
-            <Reveal className="selected-copy" delay={.12}><span className="eyebrow">{tx("From the collection","Dalla collezione")} <b className="demo-pill">{tx("Demo content","Contenuto demo")}</b></span><h3>Where the day ends</h3><p>{works[0].note}</p><div className="selected-price">2,400,000 <small>{tx("sats · sample price","sats · prezzo dimostrativo")}</small></div><button className="text-action" onClick={() => openWork(works[0])}>{tx("Discover this work","Scopri quest’opera")} <ArrowUpRight size={16}/></button></Reveal>
+            <Reveal className="selected-image"><img src={works[0].image} alt={works[0].title} loading="lazy"/><span className="image-index">SELECTED · 01</span></Reveal>
+            <Reveal className="selected-copy" delay={.12}><span className="eyebrow">{tx("From the collection","Dalla collezione")}</span><h3>{works[0].title}</h3><p>{tx("An original work from the artist’s collection.","Un’opera originale dalla collezione dell’artista.")}</p><button className="text-action" onClick={() => openWork(works[0])}>{tx("Discover this work","Scopri quest’opera")} <ArrowUpRight size={16}/></button></Reveal>
           </div>
         </section>
 
         <section className="collection-section">
           <div className="section-heading"><ScrollTitle><div><span className="eyebrow">{tx("The collection","La collezione")}</span><h2>{tx("Paintings","Dipinti")} <em>{tx("available","disponibili")}</em></h2></div></ScrollTitle><button className="text-action" onClick={() => navigate("gallery")}>{tx("View all paintings","Vedi tutti i dipinti")} <ArrowRight size={16}/></button></div>
-          <div className="art-grid">{works.filter(w => w.status === "available").slice(0,3).map((work,i) => <ArtworkCard key={work.id} work={work} index={i} onOpen={openWork} lang={lang}/>)}</div>
+          <div className="art-grid">{works.map((work,i) => <ArtworkCard key={work.id} work={work} index={i} onOpen={openWork} lang={lang}/>)}</div>
         </section>
 
         <section className="shipping-section"><Reveal><div className="section-heading"><div><span className="eyebrow">{tx("From studio to your door","Dallo studio a casa tua")}</span><h2>{tx("How shipping","Come funziona la")} <em>{tx("works","spedizione")}</em></h2></div><p>{tx("Clear steps, careful handling and delivery information. Final policies and destinations will be confirmed for the live shop.","Passaggi chiari, cura nella gestione e informazioni sulla consegna. Le condizioni definitive saranno confermate nel negozio online.")}</p></div></Reveal><div className="shipping-steps"><Reveal><span>01</span><h3>{tx("Preparation","Preparazione")}</h3><p>{tx("Artwork details and dispatch arrangements are confirmed before shipping.","Dettagli dell’opera e modalità di spedizione vengono concordati prima dell’invio.")}</p></Reveal><Reveal delay={.08}><span>02</span><h3>{tx("Careful packaging","Imballaggio accurato")}</h3><p>{tx("A presentation of the protective packaging approach, to be aligned with the actual fulfilment process.","Una presentazione del sistema di imballaggio protettivo, da allineare alla procedura effettiva.")}</p></Reveal><Reveal delay={.16}><span>03</span><h3>{tx("On its way","In viaggio")}</h3><p>{tx("Delivery method, tracking and timing will be shown here once the shop policy is connected.","Metodo di consegna, tracciamento e tempi saranno indicati quando verranno collegate le politiche del negozio.")}</p></Reveal></div><p className="section-note">{tx("Preview content · no shipping promises, prices or delivery times are being represented as final.","Contenuto dimostrativo · nessuna promessa su spedizioni, prezzi o tempi di consegna è da considerarsi definitiva.")}</p></section>
@@ -142,15 +149,14 @@ export default function App() {
       </motion.main>}
 
       {page === "gallery" && <motion.main key="gallery" className="container page subpage" initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{duration:.4}}>
-        <Reveal><span className="eyebrow">{tx("The collection","La collezione")}</span><h1 className="page-title">{tx("Paintings","Dipinti")}</h1><p className="page-intro">{tx("Original works, each one unique. Browse the demonstration collection; the final preview will use verified catalogue photographs and details.","Opere originali, ognuna unica. Sfoglia la collezione dimostrativa; la versione definitiva utilizzerà fotografie e informazioni verificate del catalogo.")}</p></Reveal>
-        <div className="filter-row">{[["all",tx("All works","Tutte")],["available",tx("Available","Disponibili")],["sold",tx("Sold archive","Archivio venduti")]].map(([value,label])=><button key={value} className={filter===value?"filter active":"filter"} onClick={()=>setFilter(value)}>{label}</button>)}</div>
+        <Reveal><span className="eyebrow">{tx("The collection","La collezione")}</span><h1 className="page-title">{tx("Paintings","Dipinti")}</h1><p className="page-intro">{tx("Six original works from the artist’s collection.","Sei opere originali dalla collezione dell’artista.")}</p></Reveal>
         <div className="art-grid gallery-grid"><AnimatePresence mode="popLayout">{visibleWorks.map((work,i)=><ArtworkCard key={work.id} work={work} index={i} onOpen={openWork}/>)}</AnimatePresence></div>
       </motion.main>}
 
       {page === "detail" && selected && <motion.main key="detail" className="container page subpage" initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} exit={{opacity:0}} transition={{duration:.35}}>
         <button className="back-link" onClick={()=>navigate("gallery")}><ArrowLeft size={16}/> {tx("Back to paintings","Torna ai dipinti")}</button>
-        <div className="detail-layout"><div className="detail-image"><button className="detail-zoom-trigger" onClick={()=>{setZoom(1);setLightbox(true);}} aria-label="Enlarge artwork"><img src={selected.image} alt="Demonstration artwork photograph"/><span className="image-index">DEMO IMAGE · CLICK TO ZOOM</span><span className="zoom-hint"><ZoomIn size={17}/> View details</span></button></div>
-          <Reveal className="detail-copy" delay={.12}><span className="eyebrow">{tx("Original painting","Dipinto originale")} <b className="demo-pill">{tx("Demo content","Contenuto demo")}</b></span><h1>{selected.title}</h1><p>{selected.note}</p><div className="detail-price">{selected.price === "—" ? "Archive work" : <>{selected.price} <small>sats · sample price</small></>}</div><div className="detail-facts"><span>{tx("Availability","Disponibilità")}</span><strong>{selected.status === "sold" ? tx("Sold · sample status","Venduto · stato demo") : tx("Available · sample status","Disponibile · stato demo")}</strong><span>{tx("Artwork details","Dettagli dell’opera")}</span><strong>{tx("To be connected to verified catalogue data","Da collegare ai dati verificati del catalogo")}</strong></div>{selected.status === "available" && <button className="button-dark full-button" onClick={()=>addToCart(selected)}>{tx("Add to demo cart","Aggiungi al carrello demo")} <ShoppingBag size={16}/></button>}<p className="detail-disclaimer">{tx("Demonstration only. No order, invoice, payment or customer data is created.","Solo dimostrazione. Non vengono creati ordini, fatture, pagamenti o dati cliente.")}</p></Reveal></div>
+        <div className="detail-layout"><div className="detail-image"><button className="detail-zoom-trigger" onClick={()=>{setZoom(1);setLightbox(true);}} aria-label="Enlarge artwork"><img src={selected.image} alt={selected.title}/><span className="image-index">CLICK TO ZOOM</span><span className="zoom-hint"><ZoomIn size={17}/> View details</span></button></div>
+          <Reveal className="detail-copy" delay={.12}><span className="eyebrow">{tx("Original oil painting","Dipinto a olio originale")}</span><h1>{selected.title}</h1><p>{tx("An original work from the artist’s collection. Contact the artist for details.","Un’opera originale dalla collezione dell’artista. Contatta l’artista per informazioni.")}</p><button className="button-dark full-button" onClick={()=>navigate("commissions")}>{tx("Enquire about this work","Chiedi informazioni")} <ArrowUpRight size={16}/></button><p className="detail-disclaimer">{tx("Demonstration only. No order, invoice, payment or customer data is created.","Solo dimostrazione. Non vengono creati ordini, fatture, pagamenti o dati cliente.")}</p></Reveal></div>
       </motion.main>}
 
       {page === "about" && <motion.main key="about" className="container page subpage" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}>
