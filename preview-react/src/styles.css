@@ -445,3 +445,30 @@
  .nostr-account-preview,.cart-button,.menu-button{width:48px;height:48px;min-width:48px;min-height:48px;flex:0 0 48px}
  .cart-button svg{width:22px;height:22px}
 }
+
+
+/* Navigation anchors, mobile tactile feedback and expressive title reveals */
+#paintings,#testimonials,#thoughts{scroll-margin-top:142px}
+.nav-mobile-section-link{display:none}
+.scroll-title{perspective:900px;transform-origin:left center;will-change:transform,opacity,filter,clip-path}
+.scroll-title h1,.scroll-title h2{transform-origin:left center}
+.cart-button.cart-attention{animation:isolabellart-cart-orange-pulse 1.08s cubic-bezier(.2,.85,.25,1) 2!important;color:#b8734f!important;border-color:#b8734f!important}
+.cart-button.cart-attention svg,.cart-button.cart-attention span{color:#b8734f!important}
+@keyframes isolabellart-cart-orange-pulse{
+ 0%,100%{transform:scale(1);background:transparent;box-shadow:0 0 0 0 rgba(184,115,79,0)}
+ 18%{transform:scale(1.2);background:rgba(184,115,79,.16);box-shadow:0 0 0 7px rgba(184,115,79,.2)}
+ 42%{transform:scale(.98);background:rgba(184,115,79,.08);box-shadow:0 0 0 2px rgba(184,115,79,.08)}
+ 66%{transform:scale(1.12);background:rgba(184,115,79,.13);box-shadow:0 0 0 5px rgba(184,115,79,.15)}
+}
+@media(max-width:850px){
+ .nav-mobile-section-link{display:block}
+ #paintings,#testimonials,#thoughts{scroll-margin-top:132px}
+}
+@media(max-width:620px){
+ #paintings,#testimonials,#thoughts{scroll-margin-top:126px}
+ .nav{max-height:calc(100dvh - 120px);overflow-y:auto}
+}
+@media(prefers-reduced-motion:reduce){
+ .cart-button.cart-attention{animation:none!important}
+ .scroll-title{filter:none!important;clip-path:none!important}
+}
