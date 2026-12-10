@@ -573,3 +573,17 @@
  .header-actions>.nostr-login-pill{padding:0 7px!important;font-size:8px!important}
  .header-actions>.cart-button,.header-actions>.menu-button{width:35px!important;height:35px!important;min-width:35px!important;min-height:35px!important;max-width:35px!important;max-height:35px!important;flex-basis:35px!important}
 }
+
+
+/* Mobile drawer selectors: center each label precisely within its control */
+@media(max-width:620px){
+ .mobile-menu-controls{align-items:center!important;width:100%!important}
+ .mobile-menu-controls .language-switch,
+ .mobile-menu-controls .theme-switch{justify-content:center!important;align-items:center!important}
+ .mobile-menu-controls .language-switch button,
+ .mobile-menu-controls .theme-switch button{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  text-align:center!important;line-height:1!important;box-sizing:border-box!important;
+  padding:0!important;margin:0!important;transform:none!important;
+ }
+}
