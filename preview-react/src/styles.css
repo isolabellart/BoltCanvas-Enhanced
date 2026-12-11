@@ -1398,8 +1398,8 @@
   }
   .catalog-controls .filter-row>.filter{
     flex:0 0 auto;
-    padding:9px 12px;
-    font-size:8px;
+    padding:11px 14px;
+    font-size:9px;
     letter-spacing:.1em;
     white-space:nowrap;
   }
