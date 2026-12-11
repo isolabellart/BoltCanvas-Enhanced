@@ -53,7 +53,6 @@ function ArtworkCard({ work, onOpen, index = 0, lang = "en" }) {
       <span className={`art-badge production-status ${work.demoStatus}`}>{statusText}</span>
       <span className="art-open"><ArrowUpRight size={19}/></span>
     </span>
-    <span className="art-card-hint">{label("Click to zoom", "Clicca per ingrandire")}</span>
     <span className="art-meta">
       <strong>{work.title}</strong>
       <small>{lineTwo}</small>
