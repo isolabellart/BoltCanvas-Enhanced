@@ -1056,3 +1056,105 @@
   position:static!important;
   transform:none!important;
 }
+
+/* Definitive artwork detail flow: image, zoom caption and copy are separate
+   layout items. This avoids stacking-context and intrinsic-height overlap. */
+.detail-page-layout{
+  display:grid!important;
+  grid-template-columns:minmax(0,1.08fr) minmax(280px,.92fr)!important;
+  align-items:start!important;
+  gap:clamp(28px,6vw,84px)!important;
+  width:100%;
+}
+.detail-page-layout--portrait{
+  grid-template-columns:minmax(0,1fr)!important;
+  justify-items:center;
+  gap:0!important;
+}
+.detail-page-layout .detail-image{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  position:relative!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:visible!important;
+  background:transparent!important;
+}
+.detail-page-layout .detail-zoom-trigger{
+  display:block!important;
+  position:relative!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:visible!important;
+}
+.detail-page-layout .detail-zoom-trigger img{
+  display:block!important;
+  position:static!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  object-fit:contain!important;
+}
+.detail-page-layout .detail-image-actions{
+  display:flex!important;
+  position:static!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:12px 0 0!important;
+  padding:0 0 8px!important;
+  line-height:1.5!important;
+  z-index:auto!important;
+}
+.detail-page-layout .detail-copy{
+  display:block!important;
+  position:static!important;
+  grid-column:auto!important;
+  grid-row:auto!important;
+  align-self:start!important;
+  width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  margin:0!important;
+  padding:12px 0 0!important;
+  transform:none!important;
+}
+.detail-page-layout--portrait .detail-image{
+  width:min(100%,560px)!important;
+  justify-self:center!important;
+}
+.detail-page-layout--portrait .detail-copy{
+  width:min(100%,720px)!important;
+  margin:30px auto 0!important;
+  padding-top:0!important;
+}
+.detail-page-layout .detail-copy h1{
+  overflow-wrap:anywhere;
+}
+.detail-page-layout .detail-demo-price{
+  position:static!important;
+  display:block!important;
+  margin:28px 0 0!important;
+}
+@media(max-width:850px){
+  .detail-page-layout{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:0!important;
+  }
+  .detail-page-layout .detail-copy{
+    margin:32px 0 0!important;
+    padding:0!important;
+  }
+  .detail-page-layout--portrait .detail-copy{
+    margin:32px auto 0!important;
+  }
+}
