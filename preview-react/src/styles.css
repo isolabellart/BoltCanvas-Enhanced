@@ -952,3 +952,31 @@
   transform:none!important;
  }
 }
+
+/* Mobile artwork detail: enforce two distinct stacked rows */
+@media(max-width:620px){
+ .detail-layout{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto auto!important;
+  align-items:start!important;
+  justify-content:stretch!important;
+  gap:0!important;
+ }
+ .detail-image{
+  grid-column:1!important;
+  grid-row:1!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+ }
+ .detail-copy{
+  grid-column:1!important;
+  grid-row:2!important;
+  width:100%!important;
+  height:auto!important;
+  margin:48px 0 0!important;
+  padding:0!important;
+  transform:none!important;
+ }
+}
