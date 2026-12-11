@@ -980,3 +980,28 @@
   transform:none!important;
  }
 }
+
+
+/* Portrait artwork detail: let the image define its own height so the
+   description and price can never overlap a tall, narrow photograph. */
+.detail-layout{
+  align-items:start!important;
+}
+.detail-image{
+  height:auto!important;
+  min-height:0!important;
+  align-self:start!important;
+  overflow:visible!important;
+}
+.detail-image .detail-zoom-trigger{
+  display:block!important;
+  height:auto!important;
+  overflow:visible!important;
+}
+.detail-image .detail-zoom-trigger img{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  max-height:none!important;
+  object-fit:contain!important;
+}
