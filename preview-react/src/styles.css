@@ -1331,3 +1331,17 @@
     padding:0!important;
   }
 }
+
+/* Restore the original serif artwork title typography used by the home cards. */
+.artwork-detail-v2__content h1{
+  font-family:var(--serif)!important;
+  font-size:clamp(52px,6vw,78px)!important;
+  font-weight:400!important;
+  line-height:1.05!important;
+  letter-spacing:-.04em!important;
+}
+@media(max-width:620px){
+  .artwork-detail-v2__content h1{
+    font-size:48px!important;
+  }
+}
