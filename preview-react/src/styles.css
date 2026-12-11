@@ -1328,3 +1328,24 @@
     font-size:48px!important;
   }
 }
+
+
+/* Catalog categories and the available-artwork filter panel */
+.catalog-controls{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin:0 0 28px}
+.catalog-controls .filter-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0}
+.catalog-controls .filter-tool{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 15px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 11px 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:color .2s,border-color .2s,background .2s}
+.catalog-controls .filter-tool:hover,.catalog-controls .filter-tool:focus-visible,.catalog-controls .filter-tool.active{color:var(--copper);border-color:var(--copper);outline-offset:3px}
+.catalog-filter-panel{display:flex;align-items:flex-end;flex-wrap:wrap;gap:16px 22px;width:min(100%,760px);padding:18px 20px;border:1px solid var(--line);background:var(--paper)}
+.catalog-filter-panel label{display:flex;flex:1 1 190px;flex-direction:column;gap:8px;color:var(--stone);font:500 10px 'DM Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.catalog-filter-panel select{width:100%;min-height:42px;padding:0 34px 0 12px;border:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font:400 13px 'DM Sans',sans-serif;letter-spacing:0;text-transform:none}
+.catalog-filter-reset{min-height:42px;padding:0 4px;border:0;border-bottom:1px solid var(--stone);background:transparent;color:var(--stone);font:500 10px 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.catalog-filter-reset:hover,.catalog-filter-reset:focus-visible{color:var(--copper);border-color:var(--copper);outline-offset:3px}
+.detail-status{display:inline-flex!important;position:static!important;margin:24px 0!important;align-self:flex-start}
+@media(max-width:620px){
+ .catalog-controls{gap:12px;margin-bottom:24px}
+ .catalog-controls .filter-row{gap:7px}
+ .catalog-controls .filter-tool{min-height:38px;padding:9px 11px;font-size:9px}
+ .catalog-filter-panel{align-items:stretch;gap:13px;width:100%;padding:14px}
+ .catalog-filter-panel label{flex-basis:100%}
+ .catalog-filter-reset{align-self:flex-start}
+}
