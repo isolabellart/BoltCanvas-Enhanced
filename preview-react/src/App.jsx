@@ -88,6 +88,7 @@ export default function App() {
   const touchTapRef = React.useRef(null);
   const lastTouchTapRef = React.useRef(null);
   const { scrollYProgress } = useScroll();
+  const remainingScroll = useTransform(scrollYProgress, [0, 1], [1, 0]);
   const heroY = useTransform(scrollYProgress, [0, .35], [0, reduce ? 0 : 100]);
   const heroScale = useTransform(scrollYProgress, [0, .35], [1, reduce ? 1 : 1.08]);
 
@@ -196,7 +197,7 @@ export default function App() {
 
   return <div className="site-shell" data-theme={theme} onClickCapture={handleHapticCapture}>
     <div className="preview-strip"><span>{tx("Interactive design preview","Anteprima interattiva")}</span><i>·</i> {tx("Original artwork · preview","Opere originali · anteprima")} <i>·</i> {tx("No live checkout","Nessun acquisto reale")}</div>
-    <motion.div className="scroll-progress" style={{ scaleX: scrollYProgress }} />
+    <motion.div className="scroll-progress" style={{ scaleX: remainingScroll }} aria-hidden="true" />
     <header className="header">
       <a className="brand" href="#top" onClick={(e) => { e.preventDefault(); navigate("home"); }}><img className="brand-logo" src="/BoltCanvas-Enhanced/assets/isolabellart-logo-cropped.webp" alt="Isolabellart"/><span className="brand-caption">Original oil paintings</span></a>
       <nav className={menuOpen ? "nav open" : "nav"} aria-label={tx("Main navigation","Navigazione principale")}>
