@@ -1364,3 +1364,56 @@
  .catalog-controls .catalog-search-panel{padding-top:12px}
  .catalog-controls .catalog-search-panel .search-input-wrap input{font-size:18px}
 }
+
+
+/* Compact catalog icon actions: no square outlines, keep the toolbar on one mobile line */
+.catalog-controls .filter-tool,
+.catalog-controls .catalog-search-toggle{
+  width:30px;
+  min-width:30px;
+  height:42px;
+  min-height:42px;
+  padding:0;
+  border:0!important;
+  border-radius:0;
+  background:transparent!important;
+  color:var(--ink);
+  flex:0 0 30px;
+}
+.catalog-controls .filter-tool:hover,
+.catalog-controls .filter-tool:focus-visible,
+.catalog-controls .filter-tool.active,
+.catalog-controls .catalog-search-toggle:hover,
+.catalog-controls .catalog-search-toggle:focus-visible,
+.catalog-controls .catalog-search-toggle.active{
+  color:var(--copper);
+  border:0!important;
+  background:transparent!important;
+}
+@media(max-width:620px){
+  .catalog-controls .filter-row{
+    width:100%;
+    flex-wrap:nowrap;
+    gap:clamp(3px,1.2vw,7px);
+  }
+  .catalog-controls .filter-row>.filter{
+    flex:0 0 auto;
+    padding:8px clamp(6px,2vw,9px);
+    font-size:8px;
+    letter-spacing:.06em;
+    white-space:nowrap;
+  }
+  .catalog-controls .filter-tool,
+  .catalog-controls .catalog-search-toggle{
+    width:25px;
+    min-width:25px;
+    height:36px;
+    min-height:36px;
+    flex:0 0 25px;
+  }
+  .catalog-controls .filter-tool svg,
+  .catalog-controls .catalog-search-toggle svg{
+    width:16px;
+    height:16px;
+  }
+}
