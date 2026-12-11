@@ -214,7 +214,7 @@ export default function App() {
       <a className="brand" href="#top" onClick={(e) => { e.preventDefault(); navigate("home"); }}><img className="brand-logo" src="/BoltCanvas-Enhanced/assets/isolabellart-logo-cropped.webp" alt="Isolabellart"/><span className="brand-caption">Original oil paintings</span></a>
       <nav className={menuOpen ? "nav nav-desktop open" : "nav nav-desktop"} aria-label={tx("Main navigation","Navigazione principale")}>
         <div className="primary-nav">
-          {["home", "gallery", "about", "commissions", "search"].map((item) => <button type="button" key={item} className={(activeNav === item || (item === "search" && searchOpen) ? "nav-active " : "") + (item === "search" ? "nav-search-item" : "")} onClick={() => item === "search" ? (setSearchOpen((open) => !open), setMenuOpen(false)) : navigate(item)} aria-label={item === "search" ? tx("Search","Cerca") : undefined} title={item === "search" ? tx("Search","Cerca") : undefined}>{item === "home" ? tx("Home","Home") : item === "gallery" ? tx("Paintings","Dipinti") : item === "about" ? tx("About","L’artista") : item === "commissions" ? tx("Commissions","Commissioni") : <Search size={17} strokeWidth={1.8} aria-hidden="true" />}</button>)}
+          {["home", "gallery", "about", "commissions"].map((item) => <button type="button" key={item} className={activeNav === item ? "nav-active" : ""} onClick={() => navigate(item)}>{item === "home" ? tx("Home","Home") : item === "gallery" ? tx("Paintings","Dipinti") : item === "about" ? tx("About","L’artista") : tx("Commissions","Commissioni")}</button>)}
         </div>
         <div className="menu-drawer" id="site-menu" aria-label={tx("More navigation and preferences","Altra navigazione e preferenze")}>
           {["shipping", "testimonials", "thoughts"].map((item) => <button type="button" key={item} className={activeNav === item ? "nav-active" : ""} onClick={() => navigate(item)}>{item === "shipping" ? tx("How shipping works","Come funziona la spedizione") : item === "testimonials" ? tx("They loved it!","A loro è piaciuto!") : tx("Your thoughts!","I vostri pensieri!")}</button>)}
@@ -231,7 +231,7 @@ export default function App() {
         </div>
       </nav>
       <nav className={menuOpen ? "nav nav-mobile open" : "nav nav-mobile"} aria-label={tx("Main navigation","Navigazione principale")} id="site-menu-mobile">
-        {["home", "gallery", "about", "commissions", "search", "shipping", "testimonials", "thoughts"].map((item) => <button type="button" key={item} className={(activeNav === item || (item === "search" && searchOpen) ? "nav-active " : "") + (item === "shipping" || item === "testimonials" || item === "thoughts" ? "nav-mobile-section-link " : "") + (item === "search" ? "nav-search-item" : "")} onClick={() => item === "search" ? (setSearchOpen((open) => !open), setMenuOpen(false)) : navigate(item)} aria-label={item === "search" ? tx("Search","Cerca") : undefined} title={item === "search" ? tx("Search","Cerca") : undefined}>{item === "home" ? tx("Home","Home") : item === "gallery" ? tx("Paintings","Dipinti") : item === "about" ? tx("About","L’artista") : item === "commissions" ? tx("Commissions","Commissioni") : item === "search" ? <Search size={17} strokeWidth={1.8} aria-hidden="true" /> : item === "shipping" ? tx("How shipping works","Come funziona la spedizione") : item === "testimonials" ? tx("They loved it!","A loro è piaciuto!") : tx("Your thoughts!","I vostri pensieri!")}</button>)}
+        {["home", "gallery", "about", "commissions", "shipping", "testimonials", "thoughts"].map((item) => <button type="button" key={item} className={(activeNav === item ? "nav-active " : "") + (item === "shipping" || item === "testimonials" || item === "thoughts" ? "nav-mobile-section-link" : "")} onClick={() => navigate(item)}>{item === "home" ? tx("Home","Home") : item === "gallery" ? tx("Paintings","Dipinti") : item === "about" ? tx("About","L’artista") : item === "commissions" ? tx("Commissions","Commissioni") : item === "shipping" ? tx("How shipping works","Come funziona la spedizione") : item === "testimonials" ? tx("They loved it!","A loro è piaciuto!") : tx("Your thoughts!","I vostri pensieri!")}</button>)}
         <div className="mobile-menu-controls">
           <div className="language-switch" role="group" aria-label={tx("Choose language","Scegli la lingua")}><button className={lang==="en"?"active":""} onClick={()=>{setLang("en");setMenuOpen(false);}} aria-pressed={lang==="en"}>EN</button><button className={lang==="it"?"active":""} onClick={()=>{setLang("it");setMenuOpen(false);}} aria-pressed={lang==="it"}>IT</button></div>
           <div className="theme-switch" role="group" aria-label={tx("Choose appearance","Scegli la grafica")}><button className={theme==="dark"?"active":""} onClick={()=>{setTheme("dark");setMenuOpen(false);}} aria-pressed={theme==="dark"}>Dark</button><button className={theme==="light"?"active":""} onClick={()=>{setTheme("light");setMenuOpen(false);}} aria-pressed={theme==="light"}>Light</button></div>
@@ -244,16 +244,6 @@ export default function App() {
       </div>
       <motion.div className="scroll-progress" style={{ scaleX: remainingScroll }} aria-hidden="true" />
     </header>
-
-    {searchOpen && <section className="search-panel" role="search" aria-label={tx("Search paintings","Cerca i dipinti")}>
-      <div className="search-panel-inner">
-        <label htmlFor="artwork-search">{tx("Search the collection","Cerca nella collezione")}</label>
-        <div className="search-input-wrap"><input id="artwork-search" type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder={tx("Type an artwork name…","Scrivi il nome di un dipinto…")} autoComplete="off" autoFocus/><button type="button" onClick={() => { setSearchOpen(false); setSearchQuery(""); }} aria-label={tx("Close search","Chiudi ricerca")}><X size={18}/></button></div>
-        {searchQuery.trim() && <div className="search-suggestions" role="listbox" aria-label={tx("Suggested artworks","Dipinti suggeriti")}>
-          {searchResults.length ? searchResults.map((work) => <button type="button" role="option" aria-selected="false" key={work.id} onClick={() => { setSearchOpen(false); setSearchQuery(""); openWork(work); }}><span>{work.title}</span><small>{tx("View artwork","Apri dipinto")}</small></button>) : <p>{tx("No matching paintings. Try another word.","Nessun dipinto trovato. Prova un’altra parola.")}</p>}
-        </div>}
-      </div>
-    </section>}
 
     <AnimatePresence mode="wait">
       {page === "home" && <motion.main key="home" className="container page" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:.35}}>
@@ -289,7 +279,17 @@ export default function App() {
                 ["archived", tx("Archive","Archivio")]
               ].map(([value, label]) => <button key={value} className={filter === value ? "filter active" : "filter"} aria-pressed={filter === value} onClick={() => { setFilter(value); setShowCatalogFilters(false); }}>{label}</button>)}
               {filter === "available" && <button type="button" className={showCatalogFilters ? "filter-tool active" : "filter-tool"} aria-label={tx("Filter artworks","Filtra dipinti")} title={tx("Filter artworks","Filtra dipinti")} aria-expanded={showCatalogFilters} aria-controls="catalog-filter-panel" onClick={() => setShowCatalogFilters((open) => !open)}><SlidersHorizontal size={15} strokeWidth={1.8}/></button>}
+              <button type="button" className={searchOpen ? "filter-tool catalog-search-toggle active" : "filter-tool catalog-search-toggle"} aria-label={tx("Search paintings by title","Cerca dipinti per titolo")} title={tx("Search paintings by title","Cerca dipinti per titolo")} aria-expanded={searchOpen} aria-controls="catalog-search-panel" onClick={() => setSearchOpen((open) => !open)}><Search size={16} strokeWidth={1.8}/></button>
             </div>
+            {searchOpen && <section className="search-panel catalog-search-panel" id="catalog-search-panel" role="search" aria-label={tx("Search paintings by title","Cerca dipinti per titolo")}>
+              <div className="search-panel-inner">
+                <label htmlFor="artwork-search">{tx("Search by artwork title","Cerca per titolo del dipinto")}</label>
+                <div className="search-input-wrap"><input id="artwork-search" type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder={tx("Type an artwork name…","Scrivi il titolo di un dipinto…")} autoComplete="off" autoFocus/><button type="button" onClick={() => { setSearchOpen(false); setSearchQuery(""); }} aria-label={tx("Close search","Chiudi ricerca")}><X size={18}/></button></div>
+                {searchQuery.trim() && <div className="search-suggestions" role="listbox" aria-label={tx("Matching artworks","Dipinti corrispondenti")}>
+                  {searchResults.length ? searchResults.map((work) => <button type="button" role="option" aria-selected="false" key={work.id} onClick={() => { setSearchOpen(false); setSearchQuery(""); openWork(work); }}><span>{work.title}</span><small>{tx("View artwork","Apri dipinto")}</small></button>) : <p>{tx("No matching paintings. Try another word.","Nessun dipinto trovato. Prova un’altra parola.")}</p>}
+                </div>}
+              </div>
+            </section>}
             {filter === "available" && showCatalogFilters && <div className="catalog-filter-panel" id="catalog-filter-panel">
               <label>{tx("Price","Prezzo")}
                 <select value={priceSort} onChange={(event) => setPriceSort(event.target.value)}>
