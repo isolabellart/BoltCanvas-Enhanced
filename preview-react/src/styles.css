@@ -1349,3 +1349,18 @@
  .catalog-filter-panel label{flex-basis:100%}
  .catalog-filter-reset{align-self:flex-start}
 }
+
+
+/* Catalog title search: paired with the filter control, never in site navigation */
+.catalog-controls .catalog-search-toggle{width:42px;min-width:42px;height:42px;min-height:42px;padding:0;border-radius:0}
+.catalog-controls .catalog-search-panel{position:relative;z-index:5;width:min(100%,760px);padding:14px 0 0;border:0;background:transparent}
+.catalog-controls .catalog-search-panel .search-panel-inner{width:100%;margin:0}
+.catalog-controls .catalog-search-panel .search-panel-inner>label{margin-bottom:8px}
+.catalog-controls .catalog-search-panel .search-input-wrap{width:100%}
+.catalog-controls .catalog-search-panel .search-input-wrap input{font-size:clamp(18px,2.4vw,24px)}
+.catalog-controls .catalog-search-panel .search-suggestions{width:100%;margin-top:10px}
+@media(max-width:620px){
+ .catalog-controls .catalog-search-toggle{width:38px;min-width:38px;height:38px;min-height:38px;padding:0}
+ .catalog-controls .catalog-search-panel{padding-top:12px}
+ .catalog-controls .catalog-search-panel .search-input-wrap input{font-size:18px}
+}
