@@ -307,7 +307,7 @@ export default function App() {
 
       {page === "detail" && selected && <motion.main key="detail" className="container page subpage" initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} exit={{opacity:0}} transition={{duration:.35}}>
         <button className="back-link" onClick={()=>navigate("gallery")}><ArrowLeft size={16}/> {tx("Back to paintings","Torna ai dipinti")}</button>
-        <section className={`artwork-detail-v2 ${selected.shape === "portrait" ? "artwork-detail-v2--portrait" : ""}`}>
+        <section className="artwork-detail-v2">
           <div className="artwork-detail-v2__media">
             <button className="artwork-detail-v2__image-button" onClick={()=>{setZoom(1);setPan({x:0,y:0});setLightbox(true);}} aria-label="Enlarge artwork">
               <img className="artwork-detail-v2__image" src={selected.image} alt={selected.title}/>
