@@ -611,3 +611,86 @@
  .header>.nav>button.nav-search-item{justify-content:flex-end!important;gap:0!important}
  .header>.nav>button.nav-search-item svg{width:19px!important;height:19px!important}
 }
+
+
+/* Light Atelier header navigation concept: a clear masthead and a quiet utility drawer */
+.header{gap:clamp(14px,1.8vw,26px)}
+.header>.brand{flex:0 1 260px;max-width:clamp(170px,21vw,260px);min-width:0}
+.header>.brand .brand-logo,.header>.brand .brand-caption{width:100%}
+.header>.nav{display:flex;flex:1 1 auto;min-width:0;align-items:center;justify-content:center;position:static;gap:0;padding:0;border:0;background:transparent}
+.primary-nav{display:flex;align-items:center;justify-content:center;gap:clamp(13px,1.75vw,28px);min-width:0}
+.header>.nav .primary-nav>button{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:10px 0;font-size:10px;letter-spacing:.11em}
+.header>.nav .primary-nav>button.nav-search-item{padding:10px 2px}
+.header>.nav .menu-drawer{display:none;position:absolute;top:100%;right:max(5vw,24px);z-index:56;width:min(340px,calc(100vw - 32px));padding:17px 24px 20px;border:1px solid var(--line);border-top:0;background:var(--paper);box-shadow:0 18px 38px rgba(30,28,24,.12)}
+.header>.nav.open .menu-drawer{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.header>.nav .menu-drawer>button{display:flex;align-items:center;justify-content:flex-start;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--stone);text-align:left;font-size:10px;letter-spacing:.13em;text-transform:uppercase}
+.header>.nav .menu-drawer>button:hover,.header>.nav .menu-drawer>button:focus-visible{color:var(--copper);outline-offset:3px}
+.menu-preferences{display:flex;flex-direction:column;gap:9px;margin-top:12px;padding-top:13px;border-top:1px solid var(--line)}
+.menu-preference-row{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.menu-preference-label{color:var(--stone);font-size:9px;letter-spacing:.13em;text-transform:uppercase}
+.menu-preference-row .language-switch,.menu-preference-row .theme-switch{display:flex;align-items:center;justify-content:flex-end;gap:10px;width:auto;min-width:0;height:auto;min-height:0;padding:0;border:0;border-radius:0;background:transparent}
+.menu-preference-row .language-switch button,.menu-preference-row .theme-switch button{min-width:0;min-height:32px;height:32px;padding:0 3px;border:0;background:transparent;color:var(--stone);font-size:10px;letter-spacing:.08em}
+.menu-preference-row .language-switch button.active,.menu-preference-row .theme-switch button.active{color:var(--copper);font-weight:600}
+.header-actions{display:flex;flex:0 0 auto;align-items:center;justify-content:flex-end;gap:clamp(10px,1.25vw,18px)}
+.header-actions>.nostr-login-button,.header-actions>.cart-button,.header-actions>.menu-button{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;height:44px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--ink);outline-offset:5px}
+.header-actions>.nostr-login-button{flex:0 0 auto;width:auto;padding:0 2px;gap:7px;font:600 10px "DM Sans",sans-serif;letter-spacing:.11em;text-transform:uppercase;white-space:nowrap}
+.header-actions>.cart-button{flex:0 0 auto;width:auto;min-width:44px;padding:0 2px;gap:6px}
+.header-actions>.cart-button span{font-size:10px;color:var(--copper)}
+.header-actions>.menu-button{flex:0 0 44px;width:44px;min-width:44px;padding:0}
+.header-actions>.nostr-login-button:hover,.header-actions>.cart-button:hover,.header-actions>.menu-button:hover{color:var(--copper);background:transparent!important}
+.site-shell[data-theme="dark"] .header-actions>.nostr-login-button,.site-shell[data-theme="dark"] .header-actions>.cart-button,.site-shell[data-theme="dark"] .header-actions>.menu-button{color:var(--ink)}
+.site-shell[data-theme="dark"] .header-actions>.nostr-login-button:hover,.site-shell[data-theme="dark"] .header-actions>.cart-button:hover,.site-shell[data-theme="dark"] .header-actions>.menu-button:hover{color:var(--copper)}
+.header-actions>.cart-button.cart-attention{animation:isolabellart-cart-icon-pulse 1.08s ease 2!important;color:var(--copper)!important;border:0!important}
+.header-actions>.cart-button.cart-attention svg,.header-actions>.cart-button.cart-attention span{color:var(--copper)!important}
+@keyframes isolabellart-cart-icon-pulse{0%,100%{transform:scale(1)}25%,65%{transform:scale(1.13)}45%,85%{transform:scale(.97)}}
+@media(min-width:851px) and (max-width:1100px){
+ .header{padding-left:3vw;padding-right:3vw;gap:14px}
+ .header>.brand{flex-basis:185px;max-width:185px}
+ .header>.brand .brand-caption{font-size:8px;letter-spacing:.12em}
+ .primary-nav{gap:clamp(10px,1.25vw,14px)}
+ .header>.nav .primary-nav>button{font-size:9px;letter-spacing:.08em}
+ .header-actions{gap:9px}
+ .header-actions>.nostr-login-button{font-size:9px;letter-spacing:.07em}
+}
+@media(max-width:850px){
+ .header{position:sticky;top:0;min-height:76px;height:76px;padding:0 4vw;gap:12px}
+ .header>.brand{flex:1 1 auto;max-width:220px}
+ .header>.brand .brand-logo{max-height:42px}
+ .header>.nav{display:none!important;position:absolute!important;top:100%!important;left:0!important;right:0!important;width:100%!important;max-height:calc(100dvh - 76px)!important;overflow-y:auto!important;z-index:55!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;padding:14px 22px 22px!important;border:0!important;border-bottom:1px solid var(--line)!important;background:var(--paper)!important}
+ .header>.nav.open{display:flex!important}
+ .header>.nav .primary-nav{width:100%;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0}
+ .header>.nav .primary-nav>button{display:flex;width:100%;justify-content:flex-end;padding:12px 0;text-align:right;font-size:11px}
+ .header>.nav .primary-nav>button.nav-search-item{justify-content:flex-end;padding:12px 0}
+ .header>.nav .menu-drawer{display:flex!important;position:static;width:100%;max-height:none;overflow:visible;margin-top:8px;padding:12px 0 0;border:0;border-top:1px solid var(--line);background:transparent;box-shadow:none}
+ .header>.nav .menu-drawer>button{justify-content:flex-end;padding:12px 0;text-align:right}
+ .menu-preferences{align-items:center;margin-top:12px;padding-top:15px}
+ .menu-preference-row{width:min(230px,100%);justify-content:space-between}
+ .header-actions{gap:10px}
+ .header-actions>.nostr-login-button{width:44px;min-width:44px;padding:0}
+ .header-actions>.nostr-login-button span{display:none}
+ .header-actions>.cart-button{min-width:44px}
+ .site-shell[data-theme="dark"] .header>.nav{background:#171918!important}
+}
+@media(max-width:620px){
+ .header{min-height:76px!important;height:76px!important;padding:6px 12px!important;gap:8px!important;justify-content:space-between!important}
+ .header>.brand{flex:1 1 auto!important;max-width:48%!important;min-width:0!important}
+ .header>.brand .brand-logo{width:clamp(105px,34vw,142px)!important;max-width:100%!important;max-height:38px!important}
+ .header>.brand .brand-caption{font-size:8px!important;letter-spacing:.1em!important;white-space:nowrap!important}
+ .header-actions{flex:0 0 auto!important;gap:7px!important}
+ .header-actions>.nostr-login-button,.header-actions>.cart-button,.header-actions>.menu-button{height:42px!important;min-height:42px!important;width:42px!important;min-width:42px!important;max-width:42px!important;flex:0 0 42px!important;padding:0!important}
+ .header-actions>.nostr-login-button svg{width:18px;height:18px}
+ .header-actions>.cart-button svg{width:19px;height:19px}
+ .header-actions>.menu-button svg{width:21px;height:21px}
+ .header>.nav{max-height:calc(100dvh - 76px)!important;padding:13px 20px 20px!important}
+}
+@media(max-width:360px){
+ .header{padding-left:9px!important;padding-right:9px!important;gap:5px!important}
+ .header>.brand{max-width:44%!important}
+ .header>.brand .brand-logo{width:clamp(94px,31vw,112px)!important}
+ .header>.brand .brand-caption{font-size:7px!important;letter-spacing:.08em!important}
+ .header-actions{gap:5px!important}
+ .header-actions>.nostr-login-button,.header-actions>.cart-button,.header-actions>.menu-button{width:38px!important;min-width:38px!important;max-width:38px!important;flex-basis:38px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .header-actions>.cart-button.cart-attention{animation:none!important}
+}
