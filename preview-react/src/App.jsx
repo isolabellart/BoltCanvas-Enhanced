@@ -197,7 +197,7 @@ export default function App() {
 
   return <div className="site-shell" data-theme={theme} onClickCapture={handleHapticCapture}>
     <div className="preview-strip"><span>{tx("Interactive design preview","Anteprima interattiva")}</span><i>·</i> {tx("Original artwork · preview","Opere originali · anteprima")} <i>·</i> {tx("No live checkout","Nessun acquisto reale")}</div>
-    <motion.div className="scroll-progress" style={{ scaleX: remainingScroll }} aria-hidden="true" />
+
     <header className="header">
       <a className="brand" href="#top" onClick={(e) => { e.preventDefault(); navigate("home"); }}><img className="brand-logo" src="/BoltCanvas-Enhanced/assets/isolabellart-logo-cropped.webp" alt="Isolabellart"/><span className="brand-caption">Original oil paintings</span></a>
       <nav className={menuOpen ? "nav open" : "nav"} aria-label={tx("Main navigation","Navigazione principale")}>
@@ -214,6 +214,7 @@ export default function App() {
         <button key={cartPulse} className={`cart-button${cartAttention ? " cart-attention" : ""}`} onClick={() => { setCartAttention(false); navigate("cart"); }} aria-label={tx(`Open cart, ${cart.length} items`,`Apri carrello, ${cart.length} articoli`)}><ShoppingBag size={18}/><span>{cart.length}</span></button>
         <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? tx("Close menu","Chiudi menu") : tx("Open menu","Apri menu")}>{menuOpen ? <X/> : <Menu/>}</button>
       </div>
+      <motion.div className="scroll-progress" style={{ scaleX: remainingScroll }} aria-hidden="true" />
     </header>
 
     {searchOpen && <section className="search-panel" role="search" aria-label={tx("Search paintings","Cerca i dipinti")}>
