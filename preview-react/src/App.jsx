@@ -72,6 +72,7 @@ export default function App() {
   const [selected, setSelected] = useState(null);
   const [filter, setFilter] = useState("all");
   const scrollToPaintingsRef = React.useRef(null);
+  const restoreHomeScrollRef = React.useRef(null);
   const [cart, setCart] = useState([]);
   const [cartAttention, setCartAttention] = useState(false);
   const [cartPulse, setCartPulse] = useState(0);
@@ -100,11 +101,17 @@ export default function App() {
   };
   useEffect(() => {
     setMenuOpen(false);
-    if (scrollToPaintingsRef.current && page === "home") {
+    if (page === "home" && scrollToPaintingsRef.current) {
       const target = scrollToPaintingsRef.current;
       scrollToPaintingsRef.current = null;
       const timer = window.setTimeout(() => scrollToSection(target), 90);
       return () => window.clearTimeout(timer);
+    }
+    if (page === "home" && restoreHomeScrollRef.current !== null) {
+      const savedY = restoreHomeScrollRef.current;
+      restoreHomeScrollRef.current = null;
+      const frame = window.requestAnimationFrame(() => window.scrollTo({ top: savedY, behavior: "auto" }));
+      return () => window.cancelAnimationFrame(frame);
     }
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   }, [page, selected, reduce]);
@@ -138,7 +145,7 @@ export default function App() {
     const strong = control.closest("[data-haptic='strong']");
     navigator.vibrate(strong ? [24, 32, 24] : 8);
   };
-  const openWork = (work) => { setSelected(work); setPage("detail"); };
+  const openWork = (work) => { restoreHomeScrollRef.current = window.scrollY; setSelected(work); setPage("detail"); };
   const addToCart = (work) => {
     if (work.demoStatus !== "available") {
       setToast(tx("This artwork is not available in this preview.", "Quest’opera non è disponibile in questa anteprima."));
