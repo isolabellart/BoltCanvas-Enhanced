@@ -200,7 +200,7 @@ export default function App() {
 
     <header className="header">
       <a className="brand" href="#top" onClick={(e) => { e.preventDefault(); navigate("home"); }}><img className="brand-logo" src="/BoltCanvas-Enhanced/assets/isolabellart-logo-cropped.webp" alt="Isolabellart"/><span className="brand-caption">Original oil paintings</span></a>
-      <nav className={menuOpen ? "nav open" : "nav"} aria-label={tx("Main navigation","Navigazione principale")}>
+      <nav className={menuOpen ? "nav nav-desktop open" : "nav nav-desktop"} aria-label={tx("Main navigation","Navigazione principale")}>
         <div className="primary-nav">
           {["home", "gallery", "about", "commissions", "search"].map((item) => <button type="button" key={item} className={(activeNav === item || (item === "search" && searchOpen) ? "nav-active " : "") + (item === "search" ? "nav-search-item" : "")} onClick={() => item === "search" ? (setSearchOpen((open) => !open), setMenuOpen(false)) : navigate(item)} aria-label={item === "search" ? tx("Search","Cerca") : undefined} title={item === "search" ? tx("Search","Cerca") : undefined}>{item === "home" ? tx("Home","Home") : item === "gallery" ? tx("Paintings","Dipinti") : item === "about" ? tx("About","L’artista") : item === "commissions" ? tx("Commissions","Commissioni") : <Search size={17} strokeWidth={1.8} aria-hidden="true" />}</button>)}
         </div>
@@ -218,10 +218,17 @@ export default function App() {
           </div>
         </div>
       </nav>
+      <nav className={menuOpen ? "nav nav-mobile open" : "nav nav-mobile"} aria-label={tx("Main navigation","Navigazione principale")} id="site-menu-mobile">
+        {["home", "gallery", "about", "commissions", "search", "shipping", "testimonials", "thoughts"].map((item) => <button type="button" key={item} className={(activeNav === item || (item === "search" && searchOpen) ? "nav-active " : "") + (item === "shipping" || item === "testimonials" || item === "thoughts" ? "nav-mobile-section-link " : "") + (item === "search" ? "nav-search-item" : "")} onClick={() => item === "search" ? (setSearchOpen((open) => !open), setMenuOpen(false)) : navigate(item)} aria-label={item === "search" ? tx("Search","Cerca") : undefined} title={item === "search" ? tx("Search","Cerca") : undefined}>{item === "home" ? tx("Home","Home") : item === "gallery" ? tx("Paintings","Dipinti") : item === "about" ? tx("About","L’artista") : item === "commissions" ? tx("Commissions","Commissioni") : item === "search" ? <Search size={17} strokeWidth={1.8} aria-hidden="true" /> : item === "shipping" ? tx("How shipping works","Come funziona la spedizione") : item === "testimonials" ? tx("They loved it!","A loro è piaciuto!") : tx("Your thoughts!","I vostri pensieri!")}</button>)}
+        <div className="mobile-menu-controls">
+          <div className="language-switch" role="group" aria-label={tx("Choose language","Scegli la lingua")}><button className={lang==="en"?"active":""} onClick={()=>{setLang("en");setMenuOpen(false);}} aria-pressed={lang==="en"}>EN</button><button className={lang==="it"?"active":""} onClick={()=>{setLang("it");setMenuOpen(false);}} aria-pressed={lang==="it"}>IT</button></div>
+          <div className="theme-switch" role="group" aria-label={tx("Choose appearance","Scegli la grafica")}><button className={theme==="dark"?"active":""} onClick={()=>{setTheme("dark");setMenuOpen(false);}} aria-pressed={theme==="dark"}>Dark</button><button className={theme==="light"?"active":""} onClick={()=>{setTheme("light");setMenuOpen(false);}} aria-pressed={theme==="light"}>Light</button></div>
+        </div>
+      </nav>
       <div className="header-actions">
         <button type="button" className="nostr-login-button" onClick={() => setToast(tx("Nostr authentication is available on the live store.","L’autenticazione Nostr è disponibile nel negozio attivo."))} aria-label={tx("Login with Nostr","Accedi con Nostr")} title={tx("Login with Nostr","Accedi con Nostr")}><LogIn size={17}/><span>{tx("Nostr Login","Accesso Nostr")}</span></button>
         <button type="button" key={cartPulse} className={"cart-button" + (cartAttention ? " cart-attention" : "")} onClick={() => { setCartAttention(false); navigate("cart"); }} aria-label={tx("Open cart, " + cart.length + " items","Apri carrello, " + cart.length + " articoli")} title={tx("Cart","Carrello")}><ShoppingBag size={19}/><span>{cart.length}</span></button>
-        <button type="button" className="menu-button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? tx("Close menu","Chiudi menu") : tx("Open menu","Apri menu")} aria-expanded={menuOpen} aria-controls="site-menu">{menuOpen ? <X size={21}/> : <Menu size={21}/>}</button>
+        <button type="button" className="menu-button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? tx("Close menu","Chiudi menu") : tx("Open menu","Apri menu")} aria-expanded={menuOpen} aria-controls="site-menu site-menu-mobile">{menuOpen ? <X size={21}/> : <Menu size={21}/>}</button>
       </div>
       <motion.div className="scroll-progress" style={{ scaleX: remainingScroll }} aria-hidden="true" />
     </header>
