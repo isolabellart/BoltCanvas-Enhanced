@@ -696,6 +696,9 @@
 }
 
 
+/* Hide the duplicate mobile drawer outside the mobile/tablet breakpoint */
+.header>.nav-mobile{display:none!important}
+
 /* Mobile correction: restore the original complete drawer; only Nostr/cart lose their pills */
 @media(max-width:850px){
  .header>.nav-desktop{display:none!important}
