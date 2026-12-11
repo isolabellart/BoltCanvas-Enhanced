@@ -315,7 +315,7 @@ export default function App() {
             <button data-haptic="strong" className="button-dark full-button" onClick={()=>addToCart(selected)} disabled={selected.demoStatus !== "available"}>{tx("Make it yours!","Fallo tuo!")} <ShoppingBag size={16}/></button>
             <p className="detail-disclaimer">{tx("Demonstration only. No order, invoice, payment or customer data is created.","Solo dimostrazione. Non vengono creati ordini, fatture, pagamenti o dati cliente.")}</p>
           </div>
-        </div></div>
+        </div>
       </motion.main>}
 
       {page === "about" && <motion.main key="about" className="container page subpage" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}>
