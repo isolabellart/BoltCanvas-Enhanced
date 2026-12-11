@@ -286,9 +286,9 @@ export default function App() {
               {[
                 ["available", tx("Available","Disponibili")],
                 ["sold", tx("Sold","Venduti")],
-                ["archived", tx("Archived","Archiviati")]
+                ["archived", tx("Archive","Archivio")]
               ].map(([value, label]) => <button key={value} className={filter === value ? "filter active" : "filter"} aria-pressed={filter === value} onClick={() => { setFilter(value); setShowCatalogFilters(false); }}>{label}</button>)}
-              {filter === "available" && <button type="button" className={showCatalogFilters ? "filter-tool active" : "filter-tool"} aria-expanded={showCatalogFilters} aria-controls="catalog-filter-panel" onClick={() => setShowCatalogFilters((open) => !open)}><SlidersHorizontal size={15} strokeWidth={1.8}/>{tx("Filter","Filtro")}</button>}
+              {filter === "available" && <button type="button" className={showCatalogFilters ? "filter-tool active" : "filter-tool"} aria-label={tx("Filter artworks","Filtra dipinti")} title={tx("Filter artworks","Filtra dipinti")} aria-expanded={showCatalogFilters} aria-controls="catalog-filter-panel" onClick={() => setShowCatalogFilters((open) => !open)}><SlidersHorizontal size={15} strokeWidth={1.8}/></button>}
             </div>
             {filter === "available" && showCatalogFilters && <div className="catalog-filter-panel" id="catalog-filter-panel">
               <label>{tx("Price","Prezzo")}
