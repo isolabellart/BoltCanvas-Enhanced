@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import {
   AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform
 } from "framer-motion";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, LogIn, Menu, ShoppingBag, Search, X, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, LogIn, Menu, ShoppingBag, Search, X, ZoomIn, ZoomOut, RotateCcw, SlidersHorizontal } from "lucide-react";
 
 const works = [
   { id: 1, shape: "panorama", title: "Eternal Moment", image: "/BoltCanvas-Enhanced/assets/eternal-moment.jpeg", demoStatus: "available", techniqueEn: "Oil on board", techniqueIt: "Olio su tavola", completedEn: "September 4, 2025", completedIt: "4 settembre 2025", dimensions: "50 × 20 cm", priceSats: 1250000 },
@@ -43,7 +43,7 @@ function ArtworkCard({ work, onOpen, index = 0, lang = "en" }) {
   const completed = lang === "en" ? work.completedEn : work.completedIt;
   const lineTwo = completed ? `${technique} — ${completed}` : technique;
   const dimensions = work.dimensions || label("Dimensions not verified", "Dimensioni non verificate");
-  const price = `${new Intl.NumberFormat(lang === "it" ? "it-IT" : "en-US").format(work.priceSats)} sats · DEMO`;
+  const price = work.demoStatus === "available" ? `${new Intl.NumberFormat(lang === "it" ? "it-IT" : "en-US").format(work.priceSats)} sats · DEMO` : null;
   const statusText = work.demoStatus === "available" ? label("Available", "Disponibile") : work.demoStatus === "sold" ? label("Sold", "Venduto") : label("Archived", "Archiviato");
   return <motion.button className={`art-card shape-${work.shape || "portrait"}`} onClick={() => onOpen(work)} initial={reduce ? false : { opacity: 0, y: 22 }}
     whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .08 }}
@@ -56,7 +56,7 @@ function ArtworkCard({ work, onOpen, index = 0, lang = "en" }) {
     <span className="art-meta">
       <strong>{work.title}</strong>
       <small>{lineTwo}</small>
-      <span className="art-meta-bottom"><span>{dimensions}</span><em>{price}</em></span>
+      <span className="art-meta-bottom"><span>{dimensions}</span>{price && <em>{price}</em>}</span>
     </span>
   </motion.button>;
 }
@@ -70,7 +70,10 @@ export default function App() {
   const [activeNav, setActiveNav] = useState("home");
   const [checkoutMethod, setCheckoutMethod] = useState("lightning");
   const [selected, setSelected] = useState(null);
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState("available");
+  const [showCatalogFilters, setShowCatalogFilters] = useState(false);
+  const [priceSort, setPriceSort] = useState("default");
+  const [shapeFilter, setShapeFilter] = useState("all");
   const scrollToPaintingsRef = React.useRef(null);
   const restoreHomeScrollRef = React.useRef(null);
   const [cart, setCart] = useState([]);
@@ -198,7 +201,10 @@ export default function App() {
     setZoom(value);
     if (value === 1) setPan({ x: 0, y: 0 });
   };
-  const visibleWorks = works.filter((work) => filter === "all" ? true : work.demoStatus === filter);
+  const visibleWorks = works
+    .filter((work) => filter === "available" ? work.demoStatus === "available" : filter === "sold" ? work.demoStatus === "sold" : work.demoStatus === "sold" || work.demoStatus === "archived")
+    .filter((work) => filter !== "available" || shapeFilter === "all" || (shapeFilter === "panorama" ? work.shape === "panorama" || work.shape === "landscape" : shapeFilter === "square" ? work.shape === "square" : work.shape === "portrait"))
+    .sort((a, b) => filter !== "available" || priceSort === "default" ? 0 : priceSort === "asc" ? a.priceSats - b.priceSats : b.priceSats - a.priceSats);
   const searchResults = searchQuery.trim() ? works.filter((work) => work.title.toLocaleLowerCase(lang === "it" ? "it-IT" : "en-US").includes(searchQuery.trim().toLocaleLowerCase(lang === "it" ? "it-IT" : "en-US"))).slice(0, 5) : [];
 
   return <div className="site-shell" data-theme={theme} onClickCapture={handleHapticCapture}>
@@ -275,12 +281,33 @@ export default function App() {
         <section className="collection-section" id="paintings">
           <div className="section-heading"><ScrollTitle><div><span className="eyebrow">{tx("The collection","La collezione")}</span><h2>{tx("Paintings","Dipinti")}</h2></div></ScrollTitle></div>
           <p className="demo-price-note">{tx("All prices and category labels are illustrative preview data, not real offers.","Tutti i prezzi e le categorie sono dati dimostrativi, non offerte reali.")}</p>
-          <div className="filter-row" role="group" aria-label={tx("Filter paintings","Filtra i dipinti")}>
-            {[
-              ["available", tx("Available","Disponibili")],
-              ["sold", tx("Sold","Venduti")],
-              ["archived", tx("Archived","Archiviati")]
-            ].map(([value, label]) => <button key={value} className={filter === value ? "filter active" : "filter"} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}
+          <div className="catalog-controls">
+            <div className="filter-row" role="group" aria-label={tx("Painting categories","Categorie dei dipinti")}>
+              {[
+                ["available", tx("Available","Disponibili")],
+                ["sold", tx("Sold","Venduti")],
+                ["archived", tx("Archived","Archiviati")]
+              ].map(([value, label]) => <button key={value} className={filter === value ? "filter active" : "filter"} aria-pressed={filter === value} onClick={() => { setFilter(value); setShowCatalogFilters(false); }}>{label}</button>)}
+              {filter === "available" && <button type="button" className={showCatalogFilters ? "filter-tool active" : "filter-tool"} aria-expanded={showCatalogFilters} aria-controls="catalog-filter-panel" onClick={() => setShowCatalogFilters((open) => !open)}><SlidersHorizontal size={15} strokeWidth={1.8}/>{tx("Filter","Filtro")}</button>}
+            </div>
+            {filter === "available" && showCatalogFilters && <div className="catalog-filter-panel" id="catalog-filter-panel">
+              <label>{tx("Price","Prezzo")}
+                <select value={priceSort} onChange={(event) => setPriceSort(event.target.value)}>
+                  <option value="default">{tx("Featured order","Ordine predefinito")}</option>
+                  <option value="asc">{tx("Lowest to highest","Dal più basso al più alto")}</option>
+                  <option value="desc">{tx("Highest to lowest","Dal più alto al più basso")}</option>
+                </select>
+              </label>
+              <label>{tx("Format","Formato")}
+                <select value={shapeFilter} onChange={(event) => setShapeFilter(event.target.value)}>
+                  <option value="all">{tx("All formats","Tutti i formati")}</option>
+                  <option value="panorama">{tx("Panoramic","Panoramici")}</option>
+                  <option value="square">{tx("Square","Quadrati")}</option>
+                  <option value="portrait">{tx("Vertical","Verticali")}</option>
+                </select>
+              </label>
+              <button type="button" className="catalog-filter-reset" onClick={() => { setPriceSort("default"); setShapeFilter("all"); }}>{tx("Reset filters","Azzera filtri")}</button>
+            </div>}
           </div>
           <div className="art-grid">
             {visibleWorks.length ? visibleWorks.map((work,i) => <ArtworkCard key={work.id} work={work} index={i} onOpen={openWork} lang={lang}/>) : <p className="empty-filter">{tx("No paintings in this demonstration category.","Nessun dipinto in questa categoria dimostrativa.")}</p>}
@@ -318,8 +345,10 @@ export default function App() {
             <span className="eyebrow">{tx("Original oil painting","Dipinto a olio originale")}</span>
             <h1>{selected.title}</h1>
             <p>{tx("An original work from the artist’s collection. Contact the artist for details.","Un’opera originale dalla collezione dell’artista. Contatta l’artista per informazioni.")}</p>
-            <div className="artwork-detail-v2__price">{new Intl.NumberFormat(lang === "it" ? "it-IT" : "en-US").format(selected.priceSats)} sats <small>DEMO PRICE</small></div>
-            <button data-haptic="strong" className="button-dark full-button" onClick={()=>addToCart(selected)} disabled={selected.demoStatus !== "available"}>{tx("Make it yours!","Fallo tuo!")} <ShoppingBag size={16}/></button>
+            {selected.demoStatus === "available" ? <>
+              <div className="artwork-detail-v2__price">{new Intl.NumberFormat(lang === "it" ? "it-IT" : "en-US").format(selected.priceSats)} sats <small>DEMO PRICE</small></div>
+              <button data-haptic="strong" className="button-dark full-button" onClick={()=>addToCart(selected)}>{tx("Make it yours!","Fallo tuo!")} <ShoppingBag size={16}/></button>
+            </> : <span className={`art-badge production-status detail-status ${selected.demoStatus}`}>{selected.demoStatus === "sold" ? tx("Sold","Venduto") : tx("Archived","Archiviato")}</span>}
             <p className="artwork-detail-v2__disclaimer">{tx("Demonstration only. No order, invoice, payment or customer data is created.","Solo dimostrazione. Non vengono creati ordini, fatture, pagamenti o dati cliente.")}</p>
           </div>
         </section>
