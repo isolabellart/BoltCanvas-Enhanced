@@ -233,7 +233,7 @@ export default function App() {
           <div className="hero-copy">
             <Reveal><span className="eyebrow">{tx("A quieter kind of collecting","Un modo più intimo di collezionare")}</span></Reveal>
             <ScrollTitle className="hero-title-scroll"><h1>{lang === "it" ? <>L’arte che custodisce<br/><em>la luce.</em></> : <>Art that holds<br/><em>the light.</em></>}</h1></ScrollTitle>
-            <Reveal delay={.16}><p>{tx("Original paintings, made slowly and offered directly. Each work is a one-of-one piece, shared from the studio to wherever you call home.","Dipinti originali, realizzati con lentezza e proposti direttamente. Ogni opera è un pezzo unico, dallo studio fino a casa tua.")}</p></Reveal>
+            <Reveal delay={.16}><p>{tx("Original oil paintings, made with care and offered directly. Each artwork is one of a kind, from my studio to your home.","Dipinti ad olio originali, realizzati con cura e proposti direttamente. Ogni opera è un pezzo unico, dal mio studio fino a casa tua.")}</p></Reveal>
             <Reveal delay={.24}><div className="hero-actions"><button className="button-dark" onClick={() => navigate("gallery")}>{tx("Explore paintings","Esplora i dipinti")} <ArrowUpRight size={16}/></button><button className="text-action" onClick={() => navigate("about")}>{tx("A note from the artist","Una nota dell’artista")} <ArrowRight size={15}/></button></div></Reveal>
           </div>
           <motion.div className="hero-art" style={{ y: heroY, scale: heroScale }}>
