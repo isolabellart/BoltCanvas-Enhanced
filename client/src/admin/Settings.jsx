@@ -75,6 +75,16 @@ export default function Settings() {
     favicon: "",
     // New/extended fields
     heroLine: "Quality pieces made for you and shipped with care.",
+    heroEyebrow: "",
+    heroTitleLine: "",
+    heroTitleAccent: "",
+    heroDescription: "",
+    heroPrimaryCtaLabel: "",
+    heroPrimaryCtaHref: "/gallery",
+    heroSecondaryCtaLabel: "",
+    heroSecondaryCtaHref: "/about",
+    manifestoQuote: "A painting does not finish a room. It begins a conversation with it.",
+    brandCaption: "Original oil paintings",
     productsHeading: "Featured Products",
     featuredProductId: "",
     radiusScale: "3xl",
@@ -455,6 +465,43 @@ export default function Settings() {
           value={s.heroLine}
           onChange={(e) => setS({ ...s, heroLine: e.target.value })}
         />
+
+        <div className="mt-3 rounded-2xl border border-white/10 p-4 grid gap-3">
+          <div className="font-semibold">{t("Testi di apertura / Hero", "Opening copy / Hero")}</div>
+          <p className="text-xs text-white/60">{t("Ogni campo è indipendente e modificabile. La parte evidenziata del titolo usa il colore accento del tema; lascia vuoti i campi che non vuoi mostrare.", "Each field is independent and editable. The highlighted title phrase uses the theme accent color; leave fields empty to hide them.")}</p>
+          <input className="px-4 py-3 rounded-2xl bg-slate-950 ring-1 ring-white/10" placeholder={t("Soprattitolo, es. A quieter kind of collecting", "Eyebrow, e.g. A quieter kind of collecting")} value={s.heroEyebrow || ""} onChange={(e) => setS((prev) => ({ ...prev, heroEyebrow: e.target.value }))} />
+          <input className="px-4 py-3 rounded-2xl bg-slate-950 ring-1 ring-white/10" placeholder={t("Titolo, es. Art that holds", "Title, e.g. Art that holds")} value={s.heroTitleLine || ""} onChange={(e) => setS((prev) => ({ ...prev, heroTitleLine: e.target.value }))} />
+          <input className="px-4 py-3 rounded-2xl bg-slate-950 ring-1 ring-white/10" placeholder={t("Parole in evidenza, es. the light.", "Highlighted words, e.g. the light.")} value={s.heroTitleAccent || ""} onChange={(e) => setS((prev) => ({ ...prev, heroTitleAccent: e.target.value }))} />
+          <textarea rows={4} className="px-4 py-3 rounded-2xl bg-slate-950 ring-1 ring-white/10" placeholder={t("Testo introduttivo: racconta il negozio e le opere", "Introductory paragraph: tell visitors about the shop and its work")} value={s.heroDescription || ""} onChange={(e) => setS((prev) => ({ ...prev, heroDescription: e.target.value }))} />
+          <div className="grid sm:grid-cols-2 gap-3">
+            <input className="px-4 py-3 rounded-2xl bg-slate-950 ring-1 ring-white/10" placeholder={t("Etichetta pulsante principale", "Primary button label")} value={s.heroPrimaryCtaLabel || ""} onChange={(e) => setS((prev) => ({ ...prev, heroPrimaryCtaLabel: e.target.value }))} />
+            <input className="px-4 py-3 rounded-2xl bg-slate-950 ring-1 ring-white/10" placeholder={t("Destinazione, es. /gallery", "Destination, e.g. /gallery")} value={s.heroPrimaryCtaHref || ""} onChange={(e) => setS((prev) => ({ ...prev, heroPrimaryCtaHref: e.target.value }))} />
+            <input className="px-4 py-3 rounded-2xl bg-slate-950 ring-1 ring-white/10" placeholder={t("Etichetta pulsante secondario", "Secondary button label")} value={s.heroSecondaryCtaLabel || ""} onChange={(e) => setS((prev) => ({ ...prev, heroSecondaryCtaLabel: e.target.value }))} />
+            <input className="px-4 py-3 rounded-2xl bg-slate-950 ring-1 ring-white/10" placeholder={t("Destinazione, es. /about", "Destination, e.g. /about")} value={s.heroSecondaryCtaHref || ""} onChange={(e) => setS((prev) => ({ ...prev, heroSecondaryCtaHref: e.target.value }))} />
+          </div>
+        </div>
+
+        <div className="mt-3 rounded-2xl border border-white/10 p-4 grid gap-3">
+          <div className="font-semibold">{t("Citazione homepage", "Homepage quotation")}</div>
+          <p className="text-xs text-white/60">{t("Testo indipendente, modificabile e visualizzato con carattere più piccolo nella sezione finale della homepage.", "Independent editable text, displayed in a smaller type size in the homepage closing section.")}</p>
+          <textarea rows={3} className="px-4 py-3 rounded-2xl bg-slate-950 ring-1 ring-white/10" value={s.manifestoQuote || ""} onChange={(e) => setS((prev) => ({ ...prev, manifestoQuote: e.target.value }))} placeholder={t("Scrivi la citazione", "Write the quotation")} />
+        </div>
+
+        {/* Brand caption shown below the uploaded store logo */}
+        <div className="grid gap-2">
+          <label className="text-sm text-white/70">
+            {t("Dicitura sotto il logo", "Text below the logo")}
+          </label>
+          <input
+            className="px-4 py-3 rounded-2xl bg-slate-950 ring-1 ring-white/10"
+            placeholder={t("Es. Original oil paintings", "E.g. Original oil paintings")}
+            value={s.brandCaption}
+            onChange={(e) => setS({ ...s, brandCaption: e.target.value })}
+          />
+          <p className="text-xs text-white/50">
+            {t("Testo breve visualizzato sotto il logo nell’intestazione del negozio.", "Short text displayed below the logo in the store header.")}
+          </p>
+        </div>
 
         {/* Card corner radius scale */}
         <div className="grid sm:grid-cols-2 gap-3">

@@ -1,0 +1,54 @@
+name: Storefront visual preview
+
+on:
+  push:
+    branches:
+      - preview/storefront-light-atelier
+    paths:
+      - "preview-react/**"
+      - ".github/workflows/storefront-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: storefront-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout preview branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+
+      - name: Install preview dependencies
+        working-directory: preview-react
+        run: npm install --no-audit --no-fund
+
+      - name: Build React preview
+        working-directory: preview-react
+        run: npm run build
+
+      - name: Enable and configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload React preview artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: preview-react/dist
+
+      - name: Publish preview
+        id: deployment
+        uses: actions/deploy-pages@v4
