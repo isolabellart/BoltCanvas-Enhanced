@@ -546,19 +546,21 @@ export default function Checkout() {
             >
               Lightning (fast)
             </button>
-            <button
-              type="button"
-              className={`px-3 py-2 rounded-2xl ring-1 ${paymentMethod === "onchain" ? "bg-emerald-600/80 ring-emerald-400/60 text-white" : "bg-slate-900 ring-white/10 text-white/80"} ${!onchainAllowed ? "opacity-50 cursor-not-allowed" : ""}`}
-              onClick={() => {
-                if (onchainAllowed) setPaymentMethod("onchain");
-              }}
-              disabled={!onchainAllowed}
-            >
-              On-chain (BTC)
-            </button>
+            {provider === "btcpay" ? (
+              <button
+                type="button"
+                className={`px-3 py-2 rounded-2xl ring-1 ${paymentMethod === "onchain" ? "bg-emerald-600/80 ring-emerald-400/60 text-white" : "bg-slate-900 ring-white/10 text-white/80"} ${!onchainAllowed ? "opacity-50 cursor-not-allowed" : ""}`}
+                onClick={() => {
+                  if (onchainAllowed) setPaymentMethod("onchain");
+                }}
+                disabled={!onchainAllowed}
+              >
+                On-chain (BTC)
+              </button>
+            ) : null}
           </div>
           <div className="mt-2 text-xs text-white/60">
-            Lightning is instant. Native on-chain payments are processed directly by BTCPay Server.
+            {provider === "btcpay" ? "Lightning is instant. Native on-chain payments are processed directly by BTCPay Server." : "Lightning payments are processed through the configured provider."}
             {!onchainAllowed && paymentConfig?.onchainMinSats ? (
               <div className="text-amber-200 mt-1">
                 On-chain available from {formatSats(paymentConfig.onchainMinSats)} sats.
