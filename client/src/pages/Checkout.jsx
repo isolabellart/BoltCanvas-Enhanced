@@ -102,7 +102,7 @@ export default function Checkout() {
       if (provider === "btcpay") return; // don't restore BTCPay modal
       const isBtcpay = false;
       const pm = String(parsed.paymentMethod || "").toLowerCase();
-      if (pm === "onchain" && parsed.swapId && parsed.onchainAddress) {
+      if (provider === "btcpay" && pm === "onchain" && parsed.swapId && parsed.onchainAddress) {
         setPaymentMethod("onchain");
         setInv(parsed);
         setStatus("PENDING");
@@ -141,6 +141,7 @@ export default function Checkout() {
     ? subtotalSats
     : (shippingQuote.totalSats ?? subtotalSats + (shippingQuote.shippingSats || 0));
   const onchainAllowed =
+    provider === "btcpay" &&
     paymentConfig?.onchainEnabled !== false &&
     (!paymentConfig?.onchainMinSats || total >= paymentConfig.onchainMinSats);
   const countryLabel = useMemo(() => {
@@ -557,7 +558,7 @@ export default function Checkout() {
             </button>
           </div>
           <div className="mt-2 text-xs text-white/60">
-            Lightning is instant. On-chain uses a Boltz swap: we detect mempool → confirmation → paid and mark your order automatically.
+            Lightning is instant. Native on-chain payments are processed directly by BTCPay Server.
             {!onchainAllowed && paymentConfig?.onchainMinSats ? (
               <div className="text-amber-200 mt-1">
                 On-chain available from {formatSats(paymentConfig.onchainMinSats)} sats.
