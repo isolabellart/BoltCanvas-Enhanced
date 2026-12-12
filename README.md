@@ -4,8 +4,8 @@ BoltCanvas is a small, opinionated shop template:
 
 - A clean public gallery where people can browse your products.
 - A simple admin area where you manage products, texts and orders.
-- Bitcoin-only payments in **sats** (Blink, LND, or BTCPay Server), with the option to let buyers pay **on-chain** while you still receive Lightning.
-- **on-chain** payments settle via lightning through BOLTZ. But once set up, neither you nor your users will even notice... Unless BTCPayserver is set and in that case they will settle onchain normally.
+- Bitcoin-only payments in **sats** through Blink, LND, or BTCPay Server.
+- Lightning checkout with Blink, LND, and BTCPay Server; native on-chain checkout through BTCPay Server.
 - **extremely** lightweight.
 
 To have an idea how it look, go here: [MaviLab](https://mavilab.art)
@@ -35,7 +35,7 @@ The “About” page is fully editable from the admin: photo, text, contact note
 At checkout, buyers choose how to pay:
 
 - **Lightning** – QR + BOLT11 invoice, with live status until paid or expired.
-- **On-chain** – a single Bitcoin address and amount; as soon as the transaction appears in mempool and confirms, the Lightning invoice is paid in the background and the order is marked as paid.
+- **On-chain (BTCPay Server only)** – a native Bitcoin invoice tracked directly by BTCPay Server.
 
 ![Pay with Lightning](images/paywithlightning.png)
 
@@ -86,11 +86,10 @@ All the Nostr parts are optional; if you don’t configure them, the shop still 
   When a buyer checks out, the server creates a Lightning invoice in sats.  
   The checkout page shows a QR and tracks the invoice until it is paid or expires.
 
-- **On-chain**  
-  - **BTCPay Server:** creates a native on-chain invoice (BIP21) and tracks mempool → confirmation directly in BTCPay.  
-  - **Blink/LND:** uses Boltz “Submarine swaps” to turn the Lightning invoice into a one-time Bitcoin address/amount. Boltz pays your Lightning invoice once the on-chain tx confirms.
+- **On-chain (BTCPay Server only)**  
+  BTCPay Server creates a native on-chain invoice (BIP21) and tracks payment status directly. Blink and LND are Lightning-only in this version.
 
-From the buyer’s point of view: Lightning is instant; on-chain shows a mempool/confirmation progress and then the same receipt.
+From the buyer’s point of view: Lightning is instant; BTCPay on-chain payments are tracked by BTCPay Server.
 
 ---
 
