@@ -81,6 +81,13 @@ describe("pay abstraction (blink)", () => {
     expect(blink.createInvoiceSats).toHaveBeenCalledWith(expect.objectContaining({ amount: 123 }));
   });
 
+  it("rejects native on-chain checkout when Blink is selected", async () => {
+    const pay = await loadPay();
+    await expect(pay.createBtcpayOnchainInvoice({ amount: 123 })).rejects.toThrow(
+      "On-chain payments are available only with BTCPay Server"
+    );
+  });
+
   it("returns invoice status from blink driver", async () => {
     const pay = await loadPay();
     const blink = await import("../blink.js");
