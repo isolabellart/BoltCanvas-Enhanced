@@ -14,9 +14,6 @@ import * as lnd from "./lnd.js";
 // BTCPay Server driver
 import * as btcpay from "./btcpay.js";
 
-// Boltz (on-chain → Lightning Submarine swaps)
-import * as boltz from "./boltz.js";
-
 // Shared event bus for BTCPay webhook-driven updates
 const btcpayEmitter = new EventEmitter();
 btcpayEmitter.setMaxListeners(1000);
@@ -78,107 +75,30 @@ export async function invoiceStatus(args) {
 }
 
 // ---------------------------------------------------------------------
-// On-chain via Boltz (Submarine swap: BTC on-chain -> pay LN invoice)
+// Native on-chain invoices are supported only by BTCPay Server.
+// Blink and LND remain Lightning-only; no swap service is involved.
 // ---------------------------------------------------------------------
 
-function normalizeBoltzSwap(swap) {
-  const onchainAddress = swap?.lockupAddress || swap?.address || "";
-  const onchainAmountSats = Math.max(
-    0,
-    Math.floor(
-      Number(swap?.expectedAmount ?? swap?.expected ?? swap?.onchainAmount ?? 0)
-    )
-  );
-  const timeoutBlockHeight = Math.max(
-    0,
-    Math.floor(
-      Number(swap?.timeoutBlockHeight ?? swap?.lockupTimeoutBlock ?? swap?.timeoutHeight ?? 0)
-    )
-  );
-  return { onchainAddress, onchainAmountSats, timeoutBlockHeight };
-}
-
-export async function createOnchainSwapViaBoltz(args = {}) {
-  const { webhookUrl, memo } = args;
-  const amount = Number(args.amount || 0);
-
-  // BTCPay: create native on-chain invoice, skip Boltz entirely
-  if (PAYMENT_PROVIDER === "btcpay") {
-    const invoice = await btcpay.createOnchainInvoice({
-      url: args.url,
-      apiKey: args.apiKey,
-      storeId: args.walletId?.storeId || args.walletId,
-      amount,
-      memo,
-      expiresIn: args.expiresIn
-    });
-    return {
-      ...invoice,
-      paymentMethod: "onchain",
-      boltzSwapId: invoice.invoiceId || "",
-      boltzStatus: "",
-      boltzRefundPrivKey: "",
-      boltzRefundPubKey: "",
-      onchainAddress: invoice.onchainAddress,
-      onchainAmountSats: invoice.onchainAmountSats,
-      timeoutBlockHeight: 0,
-      bip21: invoice.bip21 || ""
-    };
+export async function createBtcpayOnchainInvoice(args = {}) {
+  if (PAYMENT_PROVIDER !== "btcpay") {
+    throw new Error("On-chain payments are available only with BTCPay Server");
   }
-
-  // Blink or LND: create standard LN invoice, then a Boltz swap
-  const invoice =
-    PAYMENT_PROVIDER === "blink"
-      ? await blink.createInvoiceSats({
-          url: args.url,
-          apiKey: args.apiKey,
-          walletId: args.walletId,
-          amount,
-          memo,
-          expiresIn: args.expiresIn
-        })
-      : await lnd.createInvoiceSats({
-          amount,
-          memo,
-          expiresIn: args.expiresIn
-        });
-
-  // 2) Create Submarine swap at Boltz
-  const { swap, refundPrivateKey, refundPublicKey } = await boltz.createSubmarineSwap({
-    invoice: invoice.paymentRequest,
-    webhookUrl
+  const invoice = await btcpay.createOnchainInvoice({
+    url: args.url,
+    apiKey: args.apiKey,
+    storeId: args.walletId?.storeId || args.walletId,
+    amount: Number(args.amount || 0),
+    memo: args.memo,
+    expiresIn: args.expiresIn
   });
-
-  const { onchainAddress, onchainAmountSats, timeoutBlockHeight } = normalizeBoltzSwap(swap);
-  const bip21 = boltz.buildBip21({
-    address: onchainAddress,
-    amountSats: onchainAmountSats,
-    label: memo || undefined
-  });
-
   return {
     ...invoice,
     paymentMethod: "onchain",
-    boltzSwapId: swap?.id || "",
-    boltzStatus: swap?.status || "",
-    boltzRefundPrivKey: refundPrivateKey || "",
-    boltzRefundPubKey: refundPublicKey || "",
-    onchainAddress,
-    onchainAmountSats,
-    timeoutBlockHeight,
-    bip21
+    onchainAddress: invoice.onchainAddress || "",
+    onchainAmountSats: invoice.onchainAmountSats || 0,
+    timeoutBlockHeight: 0,
+    bip21: invoice.bip21 || ""
   };
-}
-
-export async function boltzSwapStatus({ swapId }) {
-  const swap = await boltz.getSwapStatus({ swapId });
-  const mappedStatus = boltz.mapBoltzStatus(swap?.status);
-  const { onchainAddress, onchainAmountSats, timeoutBlockHeight } = normalizeBoltzSwap(swap);
-  return { swap, mappedStatus, onchainAddress, onchainAmountSats, timeoutBlockHeight };
-}
-
-export function subscribeBoltzSwapStatus({ swapId, onUpdate }) {
-  return boltz.subscribeSwapStatus({ swapId, onUpdate });
 }
 
 /**
