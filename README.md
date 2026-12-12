@@ -1,144 +1,128 @@
-# BoltCanvas ⚡
+# Bancarella
 
-BoltCanvas is a small, opinionated shop template:
+### An independent art storefront, built for Bitcoin and Nostr.
 
-- A clean public gallery where people can browse your products.
-- A simple admin area where you manage products, texts and orders.
-- Bitcoin-only payments in **sats** (Blink, LND, or BTCPay Server), with the option to let buyers pay **on-chain** while you still receive Lightning.
-- **on-chain** payments settle via lightning through BOLTZ. But once set up, neither you nor your users will even notice... Unless BTCPayserver is set and in that case they will settle onchain normally.
-- **extremely** lightweight.
-
-To have an idea how it look, go here: [MaviLab](https://mavilab.art)
+[English](#english) · [Italiano](#italiano)
 
 ---
 
-## What it looks like
+<a id="english"></a>
 
-### Storefront
+## English
 
-The homepage is a simple grid of artworks with large images and clear prices.
+Bancarella is an independent, self-hosted storefront for original artworks, developed and customized by **IsolabellArt**.
 
-![Storefront](images/storefront.png)
+It brings together an artist's catalogue, a considered shopping experience, Bitcoin payments and Nostr integration — with a simple principle: **the artwork comes first**.
 
-Visitors can click into a product to see details, more photos and the Lightning price.
+The project originates from [MaviLabArt/BoltCanvas](https://github.com/MaviLabArt/BoltCanvas). Bancarella preserves that upstream origin while developing its own identity and customizations for IsolabellArt.
 
-![Product detail](images/productdetail.png)
+**Repository:** [github.com/isolabellart/Bancarella](https://github.com/isolabellart/Bancarella)
 
-The “About” page is fully editable from the admin: photo, text, contact note, Nostr identity and Lightning address.
+### The idea
 
-![About page](images/about.png)
+Bancarella is made for independent artists who want to present and sell original works directly, without depending on conventional marketplaces.
 
----
+Its guiding principles are:
 
-### Paying with Lightning and on-chain
+- A curated catalogue where artworks remain the focus.
+- A clean, responsive storefront.
+- Prices expressed in satoshis.
+- Bitcoin payment integrations for Lightning and on-chain workflows, according to the selected provider.
+- Optional Nostr identity and social features.
+- Self-hosted infrastructure and control over store data.
 
-At checkout, buyers choose how to pay:
+### Features
 
-- **Lightning** – QR + BOLT11 invoice, with live status until paid or expired.
-- **On-chain** – a single Bitcoin address and amount; as soon as the transaction appears in mempool and confirms, the Lightning invoice is paid in the background and the order is marked as paid.
+#### Storefront and catalogue
 
-![Pay with Lightning](images/paywithlightning.png)
+- Responsive artwork catalogue and individual product pages.
+- Artwork images, descriptions and prices.
+- Shopping cart and checkout.
+- Product availability and order management.
+- Configurable shipping options.
+- Image processing and optimized image delivery.
 
-![Pay on-chain](images/payonchain.png)
+#### Bitcoin payments
 
-Both paths end in the same “Payment received” page and the admin sees the order as PAID.
+Bancarella includes configurable integrations for:
 
----
+- **Blink**
+- **LND**
+- **BTCPay Server**
 
-### Admin: products, settings, orders
+The available payment methods and on-chain capabilities depend on the selected provider and its configuration. The application supports Lightning payment flows and on-chain payment flows where supported by the configured integration.
 
-The admin lives at `/admin` and is protected by a simple PIN.
+Prices are handled in satoshis.
 
-- Add and edit artworks with multiple photos, prices and shipping presets.
-- Reorder products with drag & drop.
+#### Nostr integration
 
-![Add and edit products](images/addandeditproducts.png)
+Nostr features are optional and can be configured by the store operator. The codebase includes Nostr authentication and relay configuration, as well as public product comments signed by visitors through a supported browser signer. Publishing is subject to the application's authorization checks.
 
-- Tune the look & feel: title, hero text, shipping copy, about text, theme and more.
+#### Administration
 
-![Admin settings](images/admin-settings.png)
+The administration area is available at `/admin` and includes:
 
-- Track orders, update their status (`PAID`, `PREPARATION`, `SHIPPED`), and add courier + tracking.
+- Product management, including multiple product images.
+- Order management and order-status updates.
+- Store content and settings.
+- Shipping and payment configuration.
+- Optional email and ntfy notifications.
+- Configurable visual themes.
 
-![Admin orders](images/admin-ordersmanagement.png)
+### Technology
 
-If you enable email and/or ntfy, each status change can also notify the buyer and yourself.
+| Area | Technology |
+|---|---|
+| Frontend | React 19 |
+| Build tool | Vite 7 |
+| Styling | Tailwind CSS |
+| Backend | Node.js and Express 5 |
+| Database | SQLite with better-sqlite3 |
+| Nostr | nostr-tools |
+| Image processing | Sharp |
+| Tests | Vitest |
 
----
+### Self-hosting
 
-### Nostr extras (optional)
+Bancarella is designed to run on infrastructure controlled by the store owner.
 
-If you use Nostr, you can:
+You need Node.js and the credentials for the payment provider you intend to use. Optional integrations include Nostr, SMTP/IMAP and ntfy.
 
-- Show your npub and NIP-05 on the About page.
-- Log buyers in with Nostr so their carts and order history follow them.
-- Create and publish simple teaser posts for each artwork with one click.
+#### 1. Install dependencies
 
-![Nostr teaser helper](images/NOSTR-teaser.png)
-
-All the Nostr parts are optional; if you don’t configure them, the shop still works as a normal Lightning store.
-
----
-
-## How payments work
-
-- **Lightning (Blink, LND, or BTCPay Server)**  
-  When a buyer checks out, the server creates a Lightning invoice in sats.  
-  The checkout page shows a QR and tracks the invoice until it is paid or expires.
-
-- **On-chain**  
-  - **BTCPay Server:** creates a native on-chain invoice (BIP21) and tracks mempool → confirmation directly in BTCPay.  
-  - **Blink/LND:** uses Boltz “Submarine swaps” to turn the Lightning invoice into a one-time Bitcoin address/amount. Boltz pays your Lightning invoice once the on-chain tx confirms.
-
-From the buyer’s point of view: Lightning is instant; on-chain shows a mempool/confirmation progress and then the same receipt.
-
----
-
-## What you need to run it
-
-- Node.js. Have a look here if you have not installed it yet [Node.js installation guide](https://nodejs.org/en/download)
-- One of:
-  - A **Blink** account (recommended): API key can be generated here [Create a Blink API key](https://dashboard.blink.sv/api-keys) . 
-  - Your own **LND** node: REST URL + macaroon + TLS details (for expert and self sovreign users 💪).
-  - A **BTCPay Server** instance:
-  - BTCPay API key scopes (minimum recommended):
-    - `btcpay.store.canviewinvoices`
-    - `btcpay.store.cancreateinvoice`
-    - `btcpay.store.canmodifyinvoices`
-    - `btcpay.store.canviewstoresettings`
-    - also set the webhook payload url into: https://yourdomain.com/api/webhooks/btcpay
-- Optional:
-  - SMTP/IMAP for email updates.
-  - Nostr keys if you want Nostr features.
-  - ntfy for push-style order notifications (recommended).
-
----
-
-## Production setup
-
-The default example config (`server/.env.example`) is designed to be a good starting point for **production**.
-
-### 1. Install and build
-From the project root:
+From the repository root:
 
 ```bash
-cd server && npm install
-cd ../client && npm install
-cd client && npm run build
+cd server
+npm install
+cd ../client
+npm install
 ```
 
-This produces the static frontend in `client/dist/`.
+#### 2. Build the frontend
 
-### 2. Configure `server/.env` for production
+From the `client/` directory:
+
+```bash
+npm run build
+```
+
+This creates the production frontend in `client/dist/`.
+
+#### 3. Configure the server
+
+From the repository root:
 
 ```bash
 cd server
 cp .env.example .env
 ```
 
-Open the copied `server/.env` and edit it to configure it to your like and needs.
+Edit `server/.env` and set the values required by your installation, including the administrator/session secrets, database path and payment-provider settings. Configure optional integrations only when you intend to use them.
 
-### 3. Run the server
+**Never commit `.env` files, private keys, API tokens, macaroons or payment credentials.**
+
+#### 4. Start the server
 
 From `server/`:
 
@@ -146,30 +130,196 @@ From `server/`:
 npm start
 ```
 
-The server will:
+The server serves the built frontend and exposes the API on the configured `PORT` (the example configuration uses port `8080`).
 
-- Serve the built frontend from `../client/dist`.
-- Expose the API on `PORT` (default `8080`).
+For production, place the application behind HTTPS using a properly configured reverse proxy and run the Node.js process under a process manager such as PM2 or systemd. Review the environment configuration and security settings before exposing the service publicly.
 
-For a real deployment, run this behind:
+#### 5. Initial store setup
 
-- A process manager like `pm2` or `systemd`.
-- A reverse proxy or Cloudflare Tunnel that terminates HTTPS and forwards to your Node server.
-- `/admin` path exposes 
+Open `/admin` on your configured domain and sign in using the administrator PIN configured in the environment. Complete the store profile, artwork catalogue, shipping and payment settings before accepting orders.
 
-### 4. First-time setup in the browser
+### Development status
 
-Once the server is running and reachable at your domain:
+The default `main` branch is the reference for the version currently published as the repository's default branch. Other branches may contain work in progress that has not yet been integrated into `main`.
 
-1. Go to `http://127.0.0.1:8080/admin` or `https://shop.example.com/admin`.
-2. Log in with your `ADMIN_PIN` as set in .env .
-3. From the admin dashboard, update:
-   - Store name and hero line and logo pictures.
-   - About section text and photo.
-   - Shipping info block and commission/contact copy.
-   - Nostr + Lightning address (if used).
+A feature should be considered part of the published version only after it has been integrated and validated. Configuration options and provider capabilities can differ between installations.
 
-All these can be changed later without redeploying.
-More advanced configuration (payment provider, SMTP, webhooks, ntfy, etc.) is done in `server/.env`.
+### Security and backups
 
-If you’re unsure about an option, you can usually leave the value from `.env.example` and the app will still work.
+- Keep credentials and private keys outside version control.
+- Use strong, unique administrator and session secrets.
+- Serve the store over HTTPS.
+- Restrict and protect administrative access.
+- Back up the SQLite database and persistent artwork data regularly.
+- Test backup restoration procedures.
+
+### Origins and credits
+
+Bancarella is derived from [MaviLabArt/BoltCanvas](https://github.com/MaviLabArt/BoltCanvas). The IsolabellArt project builds on that foundation with its own development direction, storefront identity and integrations.
+
+### License
+
+No license file is currently present in this repository. The applicable license and upstream obligations must be clarified before redistribution. Do not assume that this repository is independently licensed under MIT.
+
+---
+
+<a id="italiano"></a>
+
+## Italiano
+
+Bancarella è un negozio online indipendente e auto-ospitato per opere d'arte originali, sviluppato e personalizzato da **IsolabellArt**.
+
+Unisce il catalogo di un artista, un'esperienza d'acquisto essenziale, i pagamenti Bitcoin e l'integrazione con Nostr, seguendo un principio semplice: **al centro ci sono le opere**.
+
+Il progetto nasce da [MaviLabArt/BoltCanvas](https://github.com/MaviLabArt/BoltCanvas). Bancarella ne conserva le origini upstream, sviluppando al tempo stesso una propria identità e personalizzazioni per IsolabellArt.
+
+**Repository:** [github.com/isolabellart/Bancarella](https://github.com/isolabellart/Bancarella)
+
+### L'idea
+
+Bancarella è pensato per artisti indipendenti che desiderano presentare e vendere direttamente le proprie opere originali, senza dipendere dai marketplace tradizionali.
+
+I principi guida sono:
+
+- Un catalogo curato, nel quale le opere restano protagoniste.
+- Uno storefront pulito e responsive.
+- Prezzi espressi in satoshi.
+- Integrazioni di pagamento Bitcoin per flussi Lightning e on-chain, secondo il provider selezionato.
+- Identità e funzionalità social Nostr facoltative.
+- Infrastruttura auto-ospitata e controllo sui dati del negozio.
+
+### Funzionalità
+
+#### Negozio e catalogo
+
+- Catalogo responsive e pagine dedicate alle singole opere.
+- Immagini, descrizioni e prezzi.
+- Carrello e checkout.
+- Gestione della disponibilità dei prodotti e degli ordini.
+- Opzioni di spedizione configurabili.
+- Elaborazione delle immagini e distribuzione ottimizzata.
+
+#### Pagamenti Bitcoin
+
+Bancarella include integrazioni configurabili per:
+
+- **Blink**
+- **LND**
+- **BTCPay Server**
+
+I metodi di pagamento disponibili e le funzionalità on-chain dipendono dal provider selezionato e dalla relativa configurazione. L'applicazione supporta flussi di pagamento Lightning e flussi on-chain laddove previsti dall'integrazione configurata.
+
+I prezzi sono gestiti in satoshi.
+
+#### Integrazione Nostr
+
+Le funzionalità Nostr sono facoltative e possono essere configurate dal gestore del negozio. Il codice include l'autenticazione Nostr e la configurazione dei relay, oltre ai commenti pubblici sui prodotti firmati dai visitatori tramite un signer browser supportato. La pubblicazione è soggetta ai controlli di autorizzazione dell'applicazione.
+
+#### Amministrazione
+
+L'area amministrativa è disponibile all'indirizzo `/admin` e comprende:
+
+- Gestione dei prodotti, incluse più immagini per prodotto.
+- Gestione degli ordini e aggiornamento dei relativi stati.
+- Contenuti e impostazioni del negozio.
+- Configurazione di spedizioni e pagamenti.
+- Notifiche facoltative via email e ntfy.
+- Temi grafici configurabili.
+
+### Tecnologie
+
+| Area | Tecnologia |
+|---|---|
+| Frontend | React 19 |
+| Build tool | Vite 7 |
+| Stili | Tailwind CSS |
+| Backend | Node.js ed Express 5 |
+| Database | SQLite con better-sqlite3 |
+| Nostr | nostr-tools |
+| Elaborazione immagini | Sharp |
+| Test | Vitest |
+
+### Installazione e hosting autonomo
+
+Bancarella è progettato per funzionare su un'infrastruttura controllata dal proprietario del negozio.
+
+Sono necessari Node.js e le credenziali del provider di pagamento che si intende utilizzare. Tra le integrazioni facoltative ci sono Nostr, SMTP/IMAP e ntfy.
+
+#### 1. Installare le dipendenze
+
+Dalla cartella principale del repository:
+
+```bash
+cd server
+npm install
+cd ../client
+npm install
+```
+
+#### 2. Compilare il frontend
+
+Dalla cartella `client/`:
+
+```bash
+npm run build
+```
+
+Il comando crea il frontend di produzione in `client/dist/`.
+
+#### 3. Configurare il server
+
+Dalla cartella principale del repository:
+
+```bash
+cd server
+cp .env.example .env
+```
+
+Modificare `server/.env` inserendo i valori richiesti dalla propria installazione, inclusi i segreti amministrativi e di sessione, il percorso del database e le impostazioni del provider di pagamento. Configurare le integrazioni facoltative soltanto se si desidera utilizzarle.
+
+**Non inserire mai nel repository file `.env`, chiavi private, token API, macaroon o credenziali di pagamento.**
+
+#### 4. Avviare il server
+
+Dalla cartella `server/`:
+
+```bash
+npm start
+```
+
+Il server distribuisce il frontend compilato ed espone le API sulla porta indicata da `PORT` (la configurazione di esempio utilizza la porta `8080`).
+
+In produzione, collocare l'applicazione dietro HTTPS tramite un reverse proxy configurato correttamente e avviare il processo Node.js con un process manager come PM2 o systemd. Prima di rendere pubblico il servizio, verificare la configurazione delle variabili d'ambiente e le impostazioni di sicurezza.
+
+#### 5. Configurazione iniziale del negozio
+
+Aprire `/admin` sul dominio configurato e accedere con il PIN amministrativo impostato nell'ambiente. Completare il profilo del negozio, il catalogo delle opere, le spedizioni e le impostazioni di pagamento prima di accettare ordini.
+
+### Stato dello sviluppo
+
+Il branch predefinito `main` è il riferimento per la versione attualmente pubblicata come branch principale del repository. Altri branch possono contenere lavori in corso non ancora integrati in `main`.
+
+Una funzionalità va considerata parte della versione pubblicata soltanto dopo essere stata integrata e verificata. Le opzioni di configurazione e le capacità dei provider possono variare da un'installazione all'altra.
+
+### Sicurezza e backup
+
+- Conservare credenziali e chiavi private fuori dal controllo versione.
+- Utilizzare segreti amministrativi e di sessione robusti e univoci.
+- Servire il negozio tramite HTTPS.
+- Limitare e proteggere l'accesso amministrativo.
+- Eseguire regolarmente il backup del database SQLite e dei dati persistenti delle opere.
+- Verificare periodicamente le procedure di ripristino dei backup.
+
+### Origini e crediti
+
+Bancarella deriva da [MaviLabArt/BoltCanvas](https://github.com/MaviLabArt/BoltCanvas). Il progetto IsolabellArt sviluppa quella base secondo una propria direzione, identità dello storefront e integrazioni.
+
+### Licenza
+
+Al momento in questo repository non è presente un file di licenza. La licenza applicabile e gli obblighi derivanti dal progetto upstream devono essere chiariti prima di ridistribuire il software. Non si deve presumere che questo repository abbia una licenza MIT autonoma.
+
+---
+
+**Bancarella — Original art. Bitcoin. Independence.**
+
+**Bancarella — Arte originale. Bitcoin. Indipendenza.**
