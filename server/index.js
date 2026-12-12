@@ -957,7 +957,7 @@ app.get("/api/public-settings", (req, res) => {
 app.get("/api/payments/config", (req, res) => {
   res.json({
     provider: PAYMENT_PROVIDER,
-    onchainEnabled: ONCHAIN_ENABLED,
+    onchainEnabled: ONCHAIN_ENABLED && PAYMENT_PROVIDER === "btcpay",
     onchainMinSats: ONCHAIN_MIN_SATS,
     btcpayModalUrl:
       PAYMENT_PROVIDER === "btcpay" && BTCPAY_URL
